@@ -67,7 +67,7 @@
 {:else if app.status === "locked"}
   <Unlock />
 {:else}
-  <main>
+  <main class:test={testHost}>
     {#if app.tab === "today"}<Today />
     {:else if app.tab === "calendar"}<Calendar />
     {:else if app.tab === "insights"}<Insights />
@@ -90,4 +90,5 @@
     margin: 0 auto;
     padding: calc(var(--safe-top) + 20px) 18px calc(var(--safe-bottom) + 120px);
   }
+  main.test { padding-top: calc(var(--safe-top) + 44px); }
 </style>
