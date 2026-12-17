@@ -55,6 +55,13 @@
 
 <Aurora />
 
+{#if app.updateReady}
+  <div class="update" role="status">
+    <span>A new version is ready.</span>
+    <button onclick={() => app.updateReady?.()}>Update now</button>
+  </div>
+{/if}
+
 {#if testHost}
   <!-- The github.io address shares its origin with other sites. Real data starts on the own domain. -->
   <div class="test-badge" role="note">Test version. Real data moves to the app's own address later.</div>
@@ -78,6 +85,18 @@
 {/if}
 
 <style>
+  .update {
+    position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--safe-bottom) + 108px); display: flex; align-items: center; gap: 12px;
+    padding: 6px 6px 6px 16px; border-radius: 999px; white-space: nowrap;
+    background: var(--glass-fill-strong); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+    font-size: 14px; color: var(--text);
+  }
+  .update button {
+    min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--bloom); color: var(--ink); font-weight: 600; font-size: 14px;
+  }
   .test-badge {
     position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
     top: calc(var(--safe-top) + 4px); padding: 4px 12px; border-radius: 999px;

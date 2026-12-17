@@ -25,6 +25,8 @@ class AppState {
   tab = $state<"today" | "calendar" | "insights" | "settings">("today");
   /** Time of the last save from the log sheet. The ring pulses when it changes. */
   lastLogged = $state(0);
+  /** Set when a new app version waits. Calling it installs the version and reloads. */
+  updateReady = $state<(() => Promise<void>) | null>(null);
 
   markLogged(): void {
     this.lastLogged = Date.now();
