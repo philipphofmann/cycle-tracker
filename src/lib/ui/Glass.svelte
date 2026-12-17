@@ -46,6 +46,13 @@
     pointer-events: none;
   }
   /* The refraction filter is costly. Only strong surfaces get it: the tab bar and sheets. */
+  /* Phones get a cheaper glass. The gradient rim needs a mask, which costs an extra render pass per card,
+     and the wide soft shadow is slow to paint while new parts of a long page scroll in. */
+  @media (pointer: coarse) {
+    .glass { box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.06), 0 8px 20px -12px rgba(5,0,15,0.7); }
+    .glass::before { -webkit-mask: none; mask: none; background: none; padding: 0; border: 1px solid rgba(255,255,255,0.14); box-sizing: border-box; }
+    .strong { -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+  }
   :global(html.refract) .glass.strong {
     backdrop-filter: blur(calc(var(--blur) * 0.8)) saturate(190%) url(#lg-refract);
   }
