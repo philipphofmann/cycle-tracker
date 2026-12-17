@@ -16,6 +16,7 @@
   import { clearPlan, syncPlan } from "./lib/notify/plan";
 
   const q = new URLSearchParams(location.search);
+  const testHost = location.hostname.endsWith(".github.io");
   app.tab = (q.get("view") as Tab) ?? "today";
 
   onMount(async () => {
@@ -54,6 +55,11 @@
 
 <Aurora />
 
+{#if testHost}
+  <!-- The github.io address shares its origin with other sites. Real data starts on the own domain. -->
+  <div class="test-badge" role="note">Test version. Real data moves to the app's own address later.</div>
+{/if}
+
 {#if app.status === "loading"}
   <!-- Opening the database takes a few milliseconds. -->
 {:else if app.status === "new"}
@@ -72,6 +78,12 @@
 {/if}
 
 <style>
+  .test-badge {
+    position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+    top: calc(var(--safe-top) + 4px); padding: 4px 12px; border-radius: 999px;
+    background: color-mix(in oklab, var(--apricot) 22%, var(--ink)); border: 1px solid color-mix(in oklab, var(--apricot) 50%, transparent);
+    color: var(--apricot); font-size: 11.5px; font-weight: 600; white-space: nowrap; pointer-events: none;
+  }
   main {
     min-height: 100dvh;
     max-width: 560px;
