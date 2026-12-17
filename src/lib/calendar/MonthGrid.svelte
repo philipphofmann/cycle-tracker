@@ -7,9 +7,9 @@
   const title = $derived(new Date(month + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" }));
   const lead = $derived(weekdayMon(month));
   const count = $derived(daysInMonth(month));
-  // Predictions get less certain further out. From the fourth month ahead the marks fade, down to 45 percent.
+  // Predictions get less certain further out. From the fourth month ahead the marks fade, but never below 70 percent, so they keep 3:1 contrast.
   const ahead = $derived((+month.slice(0, 4) - +app.today.slice(0, 4)) * 12 + (+month.slice(5, 7) - +app.today.slice(5, 7)));
-  const conf = $derived(Math.max(0.45, Math.min(1, 1 - (ahead - 3) * 0.1)));
+  const conf = $derived(Math.max(0.7, Math.min(1, 1 - (ahead - 3) * 0.1)));
 
   type Cell = { d: ISODate; n: number; logged: boolean; pred: boolean; band: boolean; bandL: boolean; bandR: boolean; ovu: boolean; mark: boolean; today: boolean; col: number };
 
@@ -41,13 +41,20 @@
     }
     return out;
   });
-  const wd = ["M", "T", "W", "T", "F", "S", "S"];
+  function label(c: Cell): string {
+    const parts = [new Date(c.d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })];
+    if (c.logged) parts.push("period");
+    if (c.pred) parts.push("predicted period");
+    if (c.band) parts.push("fertile window");
+    if (c.ovu) parts.push("predicted ovulation");
+    if (c.mark) parts.push("has notes");
+    if (c.today) parts.push("today");
+    return parts.join(", ");
+  }
 </script>
 
-<section class="month" data-month={month.slice(0, 7)} aria-label={title} style:--conf={conf}>
+<section class="month" class:far={ahead >= 4} data-month={month.slice(0, 7)} aria-label={title} style:--conf={conf}>
   <h2 class="display">{title}</h2>
-  {#if ahead >= 4}<p class="rough">Rough estimate. Predictions this far ahead can shift by several days.</p>{/if}
-  <div class="wds" aria-hidden="true">{#each wd as w}<span>{w}</span>{/each}</div>
   <div class="grid">
     {#each cells as c, i (c.d)}
       <button
@@ -55,40 +62,45 @@
         class:band={c.band} class:bl={c.bandL} class:br={c.bandR}
         style:grid-column-start={i === 0 ? lead + 1 : null}
         onclick={() => onpick(c.d)}
-        aria-label={new Date(c.d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + (c.logged ? ", period" : c.pred ? ", predicted period" : c.ovu ? ", predicted ovulation" : c.band ? ", fertile window" : "") + (c.mark ? ", has notes" : "")}
+        aria-label={label(c)}
         aria-current={c.today ? "date" : undefined}
       >
-        <span class="n" class:logged={c.logged} class:pred={c.pred} class:today={c.today}>{c.n}{#if c.ovu}<i class="ovu"></i>{/if}</span>
-        {#if c.mark}<i class="mark"></i>{/if}
+        <span class="n" class:logged={c.logged} class:pred={c.pred} class:today={c.today}>{c.n}{#if c.ovu}<i class="ovu" aria-hidden="true"></i>{/if}</span>
+        {#if c.mark}<i class="mark" aria-hidden="true"></i>{/if}
       </button>
     {/each}
   </div>
 </section>
 
 <style>
-  .month { margin: 0 0 28px; scroll-margin-top: 96px; }
-  h2 { margin: 0 0 10px 4px; font-size: 26px; font-weight: 420; }
-  .wds, .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-  .wds span { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-3); padding-bottom: 4px; }
+  .month { margin: 0 0 28px; scroll-margin-top: calc(var(--safe-top) + 156px); }
+  h2 { margin: 0 0 6px 4px; font-size: 26px; font-weight: 420; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
   .cell {
-    position: relative; height: 52px; padding: 0; border: 0; background: none; cursor: pointer;
-    display: grid; grid-template-rows: 36px 10px; justify-items: center; align-items: center;
+    position: relative; display: block; width: 100%; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  .cell.band { background: color-mix(in oklab, var(--iris) calc(22% * var(--conf, 1)), transparent); }
-  .rough { margin: -4px 4px 10px; font-size: 13px; color: var(--text-3); }
-  .cell.bl { border-radius: 24px 0 0 24px; }
-  .cell.br { border-radius: 0 24px 24px 0; }
-  .cell.bl.br { border-radius: 24px; }
+  /* The fertile band sits behind the number row only, centered on the 36px circle. */
+  .cell.band::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 38px; box-sizing: border-box; pointer-events: none;
+    background: color-mix(in oklab, var(--iris) calc(16% * var(--conf, 1)), transparent);
+    border: 0 solid var(--iris); border-top-width: 1px; border-bottom-width: 1px;
+  }
+  .far .cell.band::before { border-style: dashed; background: color-mix(in oklab, var(--iris) 7%, transparent); }
+  .cell.bl::before { left: 2px; border-left-width: 1px; border-radius: 19px 0 0 19px; }
+  .cell.br::before { right: 2px; border-right-width: 1px; border-radius: 0 19px 19px 0; }
+  .cell.bl.br::before { border-radius: 19px; }
   .n {
-    width: 36px; height: 36px; position: relative; display: grid; place-items: center; border-radius: 50%;
+    width: 36px; height: 36px; position: relative; display: grid; place-items: center; border-radius: 50%; margin: 2px auto 0;
     font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 560; color: var(--text);
     box-sizing: border-box; transition: transform 0.15s;
   }
   .cell:active .n { transform: scale(0.92); }
   .n.logged { background: var(--bloom); color: #2a0612; font-weight: 700; box-shadow: 0 6px 18px -6px var(--bloom); }
   .n.pred { border: 1.5px dashed color-mix(in oklab, var(--bloom) calc(100% * var(--conf, 1)), transparent); }
-  .n.today:not(.logged) { background: rgba(255,255,255,0.14); box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85); font-weight: 700; }
-  .n.today.logged { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px rgba(255,255,255,0.85); }
-  .mark { grid-row: 2; width: 4px; height: 4px; border-radius: 50%; background: var(--pearl); }
-  .ovu { position: absolute; top: 3px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--pearl); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--iris) 70%, transparent); opacity: var(--conf, 1); pointer-events: none; }
+  .n.today { font-weight: 600; }
+  .n.today::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--text); pointer-events: none; }
+  .n.today.logged::after { inset: -4px; }
+  .mark { position: absolute; top: 42px; left: calc(50% - 5px); width: 10px; height: 2px; border-radius: 1px; background: var(--text-2); pointer-events: none; }
+  .ovu { position: absolute; top: 1px; left: calc(50% - 4px); width: 8px; height: 8px; background: var(--pearl); transform: rotate(45deg); pointer-events: none; }
 </style>
