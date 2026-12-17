@@ -19,6 +19,8 @@ interface VaultMeta {
   wrapped?: Sealed;
   salt?: Uint8Array;
   iterations?: number;
+  /** Second wrapping of the data key. The key comes from a passkey PRF. */
+  passkey?: { credId: Uint8Array; salt: Uint8Array; wrapped: Sealed };
 }
 
 export type VaultState = "new" | "locked" | "unlocked";
@@ -48,6 +50,10 @@ export class WrongPassphrase extends Error {
   constructor() { super("Wrong passphrase"); }
 }
 
+export class WrongPasskey extends Error {
+  constructor() { super("Wrong passkey"); }
+}
+
 export class Vault {
   private key: CryptoKey | null = null;
   private meta: VaultMeta | null = null;
@@ -66,6 +72,32 @@ export class Vault {
   }
 
   get hasPassphrase(): boolean { return !!this.meta?.locked; }
+
+  /** Credential id and PRF salt of the stored passkey, or null. */
+  get passkey(): { credId: Uint8Array; salt: Uint8Array } | null {
+    const p = this.meta?.passkey;
+    return p && this.meta?.locked ? { credId: p.credId, salt: p.salt } : null;
+  }
+
+  /** Opens the vault with the key from a passkey. Throws when the key does not fit. */
+  async unlockWithKey(kek: CryptoKey): Promise<void> {
+    const p = this.meta?.passkey;
+    if (!this.meta?.locked || !p) throw new Error("No passkey");
+    try { this.key = await unwrapKey(p.wrapped, kek); } catch { throw new WrongPasskey(); }
+  }
+
+  /** Stores a passkey wrapping. The vault must be unlocked and have a passphrase. */
+  async setPasskey(kek: CryptoKey, credId: Uint8Array, salt: Uint8Array): Promise<void> {
+    const key = this.requireKey();
+    if (!this.meta?.locked) throw new Error("A passphrase is needed first");
+    await this.writeMeta({ ...this.meta, passkey: { credId, salt, wrapped: await wrapKey(key, kek) } });
+  }
+
+  async removePasskey(): Promise<void> {
+    if (!this.meta?.passkey) return;
+    const { passkey: _, ...rest } = this.meta;
+    await this.writeMeta(rest);
+  }
 
   /** Creates the data key. A passphrase is optional. */
   async create(passphrase?: string): Promise<void> {

@@ -47,17 +47,27 @@ export interface Stats {
   variation: number;
   /** Number of complete cycles the numbers come from. */
   basedOn: number;
+  /** Personal luteal phase length in days. Absent without confirmed ovulations. */
+  luteal?: number;
 }
 
-export function cycleStats(cycles: Cycle[], periods: Period[], s: Settings): Stats {
-  const valid = cycles.filter((c) => c.length >= MIN_CYCLE && c.length <= MAX_CYCLE).slice(-WINDOW);
-  const recentPeriods = periods.slice(-WINDOW);
+export interface StatsOptions {
+  /** Start dates of cycles to leave out of the numbers. */
+  excluded?: string[];
+  luteal?: number;
+}
+
+export function cycleStats(cycles: Cycle[], periods: Period[], s: Settings, opts: StatsOptions = {}): Stats {
+  const skip = opts.excluded ?? [];
+  const valid = cycles.filter((c) => c.length >= MIN_CYCLE && c.length <= MAX_CYCLE && !skip.includes(c.start)).slice(-WINDOW);
+  const recentPeriods = periods.filter((p) => !skip.includes(p.start)).slice(-WINDOW);
+  const luteal = opts.luteal;
   const periodLength = recentPeriods.length
     ? Math.round(recentPeriods.reduce((a, p) => a + p.length, 0) / recentPeriods.length)
     : s.defaultPeriodLength;
   if (valid.length === 0) {
     const L = s.defaultCycleLength;
-    return { cycleLength: L, periodLength, cycleMin: L, cycleMax: L, variation: 0, basedOn: 0 };
+    return { cycleLength: L, periodLength, cycleMin: L, cycleMax: L, variation: 0, basedOn: 0, ...(luteal ? { luteal } : {}) };
   }
   // Weight recent cycles more. Weights 1..n.
   let wsum = 0, acc = 0;
@@ -73,6 +83,7 @@ export function cycleStats(cycles: Cycle[], periods: Period[], s: Settings): Sta
     cycleMax: Math.max(...lens),
     variation: Math.round(variation * 10) / 10,
     basedOn: valid.length,
+    ...(luteal ? { luteal } : {}),
   };
 }
 
@@ -92,12 +103,13 @@ export function predict(periods: Period[], stats: Stats, n = 12, from?: ISODate)
   const last = periods[periods.length - 1];
   if (!last) return [];
   const spread = Math.max(1, Math.ceil(stats.variation));
+  const luteal = stats.luteal ?? LUTEAL;
   const out: PredictedCycle[] = [];
   let start = addDays(last.start, stats.cycleLength);
   // Skip predictions that are already overdue by more than a cycle.
   if (from) while (diffDays(start, from) > stats.cycleLength) start = addDays(start, stats.cycleLength);
   for (let i = 0; i < n; i++) {
-    const ovulation = addDays(start, -LUTEAL);
+    const ovulation = addDays(start, -luteal);
     out.push({
       start,
       periodEnd: addDays(start, stats.periodLength - 1),
@@ -149,7 +161,7 @@ export function dayInfo(date: ISODate, periods: Period[], stats: Stats, preds: P
   const until = next ? diffDays(date, next) : null;
   let phase: Phase;
   if (nextLogged) {
-    const ov = addDays(nextLogged.start, -LUTEAL);
+    const ov = addDays(nextLogged.start, -(stats.luteal ?? LUTEAL));
     phase = date === ov ? "ovulation" : date >= addDays(ov, -5) && date <= addDays(ov, 1) ? "fertile" : date < ov ? "follicular" : "luteal";
   } else if (!predicted && cycleDay > stats.cycleMax + 1 && cycleDay > stats.cycleLength) {
     phase = "late";

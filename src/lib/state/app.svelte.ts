@@ -2,8 +2,11 @@
 // Every write goes to the encrypted vault first and then updates memory.
 
 import { Vault, type VaultState } from "../core/vault";
+import { deriveKeyFromPrf } from "../core/crypto";
+import { createPasskeySecret, passkeyAvailable, readPasskeySecret } from "../core/passkey";
 import { cycleStats, dayInfo, deriveCycles, derivePeriods, predict, type DayInfo } from "../core/cycles";
 import { DEFAULT_SETTINGS, type CustomTag, type DayEntry, type Settings } from "../core/model";
+import { confirmedOvulations, personalLuteal } from "../core/fertility";
 import { today, type ISODate } from "../core/dates";
 import type { AppData } from "../core/backup";
 
@@ -39,7 +42,9 @@ class AppState {
 
   periods = $derived(derivePeriods(Object.values(this.days)));
   cycles = $derived(deriveCycles(this.periods));
-  stats = $derived(cycleStats(this.cycles, this.periods, this.settings));
+  excludedCycles = $derived((this.extras["excludedCycles"] as string[] | undefined) ?? []);
+  confirmed = $derived(confirmedOvulations(Object.values(this.days), this.periods, this.today));
+  stats = $derived(cycleStats(this.cycles, this.periods, this.settings, { excluded: this.excludedCycles, luteal: personalLuteal(this.confirmed, this.periods, this.excludedCycles) }));
   predictions = $derived(predict(this.periods, this.stats, 20, this.today));
   todayInfo = $derived(this.info(this.today));
 
@@ -81,6 +86,31 @@ class AppState {
 
   async setPassphrase(p: string | null): Promise<void> {
     await this.vault!.setPassphrase(p);
+  }
+
+  get hasPasskey(): boolean { return !!this.vault?.passkey; }
+
+  /** True when the browser has WebAuthn. It does not prove PRF support. */
+  get passkeyAvailable(): boolean { return passkeyAvailable(); }
+
+  /** Adds a passkey as a second way to unlock. Throws PasskeyUnsupported when PRF is missing. */
+  async enablePasskey(): Promise<void> {
+    const { credId, salt, prf } = await createPasskeySecret();
+    await this.vault!.setPasskey(await deriveKeyFromPrf(prf, salt), credId, salt);
+  }
+
+  async disablePasskey(): Promise<void> {
+    await this.vault!.removePasskey();
+  }
+
+  /** Throws PasskeyFailed or WrongPasskey. The caller falls back to the passphrase. */
+  async unlockWithPasskey(): Promise<void> {
+    const p = this.vault!.passkey;
+    if (!p) throw new Error("No passkey");
+    const prf = await readPasskeySecret(p.credId, p.salt);
+    await this.vault!.unlockWithKey(await deriveKeyFromPrf(prf, p.salt));
+    await this.load();
+    this.status = "unlocked";
   }
 
   private async load(): Promise<void> {

@@ -35,7 +35,8 @@
     if (!info.cycleDay || d > today) return false;
     const date = new Date(Date.parse(app.today + "T00:00Z") - (today - d) * 86_400_000).toISOString().slice(0, 10);
     const e = app.days[date];
-    return !!e && (e.tags.length > 0 || !!e.note || e.bbt != null);
+    // Temperature alone does not count. Daily readings would put a dot on every day.
+    return !!e && (e.tags.length > 0 || !!e.note);
   };
 
   /** Angle in degrees of the middle of day d. Day 1 sits just right of twelve o'clock. */

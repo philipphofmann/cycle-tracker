@@ -36,6 +36,18 @@ export async function deriveKey(passphrase: string, salt: Uint8Array, iterations
   );
 }
 
+/** Turns the PRF output of a passkey into an AES-GCM key that wraps the data key. */
+export async function deriveKeyFromPrf(prf: Uint8Array, salt: Uint8Array): Promise<CryptoKey> {
+  const base = await crypto.subtle.importKey("raw", prf as BufferSource, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt: salt as BufferSource, info: enc.encode("cycle-passkey-wrap-v1") },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["wrapKey", "unwrapKey"],
+  );
+}
+
 export async function wrapKey(dataKey: CryptoKey, kek: CryptoKey): Promise<Sealed> {
   const iv = randomBytes(12);
   const ct = new Uint8Array(await crypto.subtle.wrapKey("raw", dataKey, kek, { name: "AES-GCM", iv: iv as BufferSource }));

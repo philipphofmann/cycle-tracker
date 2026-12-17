@@ -13,6 +13,7 @@
   import "../settings/form.css";
   import PillSetup from "../pill/PillSetup.svelte";
   import PregnancySetup from "../modes/PregnancySetup.svelte";
+  import { PasskeyUnsupported } from "../core/passkey";
   import ShareSection from "../share/ShareSection.svelte";
   import ReportSection from "../report/ReportSection.svelte";
   import NotifySection from "../notify/NotifySection.svelte";
@@ -25,6 +26,10 @@
   let newPass = $state("");
   let newPass2 = $state("");
   let passMsg = $state<{ ok: boolean; text: string } | null>(null);
+  let hasKey = $state(app.hasPasskey);
+  let keyBusy = $state(false);
+  let keyMsg = $state<{ ok: boolean; text: string } | null>(null);
+  const keyAvailable = app.passkeyAvailable;
   let persistMsg = $state("");
   let wipeOpen = $state(false);
   let wipeText = $state("");
@@ -42,6 +47,8 @@
     if (newPass !== newPass2) return void (passMsg = { ok: false, text: "The two passphrases differ." });
     try {
       await app.setPassphrase(newPass);
+      hasKey = false;
+      keyMsg = null;
       passMsg = { ok: true, text: hasPass ? "Passphrase changed." : "Passphrase set. The app asks for it after you lock it." };
       hasPass = true;
       newPass = newPass2 = "";
@@ -52,8 +59,23 @@
     try {
       await app.setPassphrase(null);
       hasPass = false;
+      hasKey = false;
       passMsg = { ok: true, text: "Passphrase removed. Anyone who opens this app can read your data." };
     } catch { passMsg = { ok: false, text: "The app could not remove the passphrase." }; }
+  }
+  async function toggleKey(on: boolean, box: HTMLInputElement) {
+    keyMsg = null;
+    keyBusy = true;
+    try {
+      if (on) await app.enablePasskey(); else await app.disablePasskey();
+      hasKey = on;
+      keyMsg = { ok: true, text: on ? "Passkey on." : "Passkey removed." };
+    } catch (err) {
+      hasKey = app.hasPasskey;
+      box.checked = hasKey;
+      keyMsg = { ok: false, text: err instanceof PasskeyUnsupported ? err.message : on ? "The app could not set up the passkey." : "The app could not remove the passkey." };
+    }
+    keyBusy = false;
   }
   async function persist() {
     if (!navigator.storage?.persist) return void (persistMsg = "This browser does not support persistent storage.");
@@ -173,6 +195,13 @@
           <summary><span class="t">Passphrase</span><span class="st">{hasPass ? "On" : "Not set"}</span></summary>
           <div class="s-body">
             <p class="s-hint">{hasPass ? "A passphrase protects your data." : "No passphrase is set. Anyone who opens this app can read your data."}</p>
+            {#if hasPass && keyAvailable}
+              <label class="switch">
+                <span class="txt"><span class="l">Unlock with Face ID or fingerprint</span><span class="h">Uses a passkey on this device. The passphrase stays as a fallback.</span></span>
+                <input type="checkbox" role="switch" checked={hasKey} disabled={keyBusy} onchange={(e) => toggleKey(e.currentTarget.checked, e.currentTarget)} />
+              </label>
+              {#if keyMsg}<p class={keyMsg.ok ? "s-ok" : "s-err"} role="status">{keyMsg.text}</p>{/if}
+            {/if}
             <form class="stack" onsubmit={(e) => { e.preventDefault(); savePass(); }}>
               <label class="s-field"><span class="s-label">{hasPass ? "New passphrase" : "Passphrase"}</span>
                 <input class="s-input" type="password" autocomplete="new-password" bind:value={newPass} /></label>

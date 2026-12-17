@@ -6,6 +6,7 @@
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR } from "../ui/phase";
   import PillCard from "../pill/PillCard.svelte";
+  import ForecastCard from "../forecast/ForecastCard.svelte";
   import ConceiveCard from "../modes/ConceiveCard.svelte";
   import PregnancyCard from "../modes/PregnancyCard.svelte";
 
@@ -58,6 +59,7 @@
 
 <div class="cards">
   {#if app.settings.mode === "conceive"}<ConceiveCard />{/if}
+  <ForecastCard />
   <PillCard />
 </div>
 

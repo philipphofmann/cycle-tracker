@@ -67,3 +67,26 @@ describe("cycles", () => {
     expect(dayInfo("2025-12-01", periods, s, preds).phase).toBe("unknown");
   });
 });
+
+describe("personal luteal and excluded cycles", () => {
+  const e = [...bleed("2026-01-01", 5), ...bleed("2026-01-29", 4), ...bleed("2026-03-15", 5), ...bleed("2026-04-12", 5)];
+  const periods = derivePeriods(e);
+  const cycles = deriveCycles(periods);
+  it("leaves stats unchanged without options", () => {
+    expect(cycleStats(cycles, periods, DEFAULT_SETTINGS).luteal).toBeUndefined();
+  });
+  it("skips excluded cycles", () => {
+    const all = cycleStats(cycles, periods, DEFAULT_SETTINGS);
+    const some = cycleStats(cycles, periods, DEFAULT_SETTINGS, { excluded: ["2026-01-29"] });
+    expect(all.basedOn).toBe(3);
+    expect(some.basedOn).toBe(2);
+    expect(some.cycleLength).toBe(28);
+  });
+  it("places ovulation with the personal luteal length", () => {
+    const st = cycleStats(cycles, periods, DEFAULT_SETTINGS, { luteal: 12 });
+    expect(st.luteal).toBe(12);
+    const p = predict(periods, st, 1)[0];
+    expect(diffDays(p.ovulation, p.start)).toBe(12);
+    expect(diffDays(predict(periods, cycleStats(cycles, periods, DEFAULT_SETTINGS), 1)[0].ovulation, p.start)).toBe(14);
+  });
+});

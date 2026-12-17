@@ -7,7 +7,21 @@
 
   let pass = $state("");
   let error = $state("");
+  let keyError = $state("");
   let busy = $state(false);
+  const hasKey = app.hasPasskey;
+
+  async function viaPasskey() {
+    busy = true;
+    error = keyError = "";
+    try {
+      await app.unlockWithPasskey();
+    } catch {
+      keyError = "The passkey did not work. Enter your passphrase.";
+      busy = false;
+      document.getElementById("unlock-pass")?.focus();
+    }
+  }
 
   async function unlock(e: SubmitEvent) {
     e.preventDefault();
@@ -28,17 +42,24 @@
   <div class="mark" aria-hidden="true"></div>
   <h1 class="display">{APP_NAME}</h1>
   <Glass strong pad="22px">
+    {#if hasKey}
+      <button class="s-btn primary block key" type="button" disabled={busy} onclick={viaPasskey}>Unlock with passkey</button>
+      {#if keyError}<p class="s-err keyerr" role="alert">{keyError}</p>{/if}
+      <p class="or" aria-hidden="true">or</p>
+    {/if}
     <form onsubmit={unlock}>
       <label class="s-field"><span class="s-label">Passphrase</span>
         <!-- svelte-ignore a11y_autofocus -->
-        <input class="s-input" type="password" autocomplete="current-password" autofocus bind:value={pass} aria-invalid={error ? "true" : undefined} /></label>
+        <input id="unlock-pass" class="s-input" type="password" autocomplete="current-password" autofocus={!hasKey} bind:value={pass} aria-invalid={error ? "true" : undefined} /></label>
       {#if error}<p class="s-err" role="alert">{error}</p>{/if}
-      <button class="s-btn primary block" type="submit" disabled={busy}>{busy ? "Unlocking" : "Unlock"}</button>
+      <button class={hasKey ? "s-btn block" : "s-btn primary block"} type="submit" disabled={busy}>{busy ? "Unlocking" : hasKey ? "Unlock with passphrase" : "Unlock"}</button>
     </form>
   </Glass>
 </div>
 
 <style>
+  .or { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; font-size: 13px; color: var(--text-3); }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--glass-edge); }
   .wrap {
     min-height: 100dvh; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 22px;
     padding: calc(var(--safe-top) + 24px) 20px calc(var(--safe-bottom) + 24px);
@@ -50,4 +71,6 @@
   }
   h1 { margin: 0; text-align: center; font-size: 44px; font-weight: 500; }
   form { display: grid; gap: 16px; }
+  .key { margin-bottom: 16px; }
+  .keyerr { margin: -4px 0 16px; }
 </style>

@@ -12,7 +12,8 @@
   } from "../insights/calc";
 
   const entries = $derived(Object.values(app.days));
-  const summary = $derived(summarize(app.cycles));
+  const kept = $derived(app.cycles.filter((c) => !app.excludedCycles.includes(c.start)));
+  const summary = $derived(summarize(kept.length ? kept : app.cycles));
   const missing = $derived(periodsMissing(app.periods.length));
   const outside = $derived(app.cycles.filter((c) => isOutsideNormal(c.length)));
 
@@ -22,10 +23,18 @@
   /* Cycle history */
   const HIST_MAX = 12;
   const hist = $derived(app.cycles.slice(-HIST_MAX).reverse());
-  const RW = 360, ROW = 30, LEFT = 52, RIGHT = 34, TOP = 18;
+  const RW = 360, ROW = 44, LEFT = 52, RIGHT = 34, TOP = 18;
   const histMax = $derived(Math.max(NORMAL_MAX + 3, ...hist.map((c) => c.length)));
   const hx = $derived(scale(0, histMax, LEFT, RW - RIGHT));
-  const histH = $derived(TOP + hist.length * ROW + 4);
+  const histH = $derived(TOP - 8 + hist.length * ROW + 4);
+
+  let openCycle = $state<string | null>(null);
+  const openInfo = $derived(hist.find((c) => c.start === openCycle) ?? null);
+  const isOut = (start: string) => app.excludedCycles.includes(start);
+  function toggleOut(start: string, out: boolean) {
+    const cur = app.excludedCycles;
+    app.setExtra("excludedCycles", out ? [...new Set([...cur, start])] : cur.filter((s) => s !== start));
+  }
 
   /* Symptoms */
   const medianDay = (perDay: number[]) => {
@@ -78,8 +87,19 @@
         const s = Math.max(0, diffDays(first, p.start)), e = Math.min(span, diffDays(first, p.end));
         return { x: x(s) - colW / 2, w: x(e) - x(s) + colW };
       });
-    return { first, last, lo, hi, y, pts, path, bands };
+    // Coverline and ovulation marks for confirmed cycles that overlap the chart.
+    const marks = app.confirmed
+      .filter((c) => c.date >= first && c.date <= last)
+      .map((c) => {
+        const reading = bbt.find((p) => p.date === c.date);
+        const yv = reading ? reading.value : c.coverline ?? (lo + hi) / 2;
+        const from = c.baseStart && c.baseStart > first ? c.baseStart : first;
+        const cover = c.coverline != null ? { y: y(c.coverline), x1: x(diffDays(first, from)), x2: x(Math.min(span, diffDays(first, app.periods.find((p) => p.start > c.date)?.start ?? last))) } : null;
+        return { ...c, x: x(diffDays(first, c.date)), y: y(yv), cover };
+      });
+    return { first, last, lo, hi, y, pts, path, bands, marks };
   });
+  const latestOv = $derived(bbtView?.marks.length ? bbtView.marks[bbtView.marks.length - 1] : null);
 
   const PRED_FEW = 3;
   let showAll = $state(false);
@@ -131,21 +151,40 @@
     <h2>Cycle history</h2>
     <Glass pad="14px 10px 10px">
       <svg viewBox="0 0 {RW} {histH}" role="img" aria-label="Bar chart of your last {hist.length} cycles. Each bar shows cycle length with the period part in pink.">
-        <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW + 8} rx="8" fill="rgba(255,255,255,0.05)" />
+        <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(255,255,255,0.05)" />
         <text x={hx(NORMAL_MIN)} y="9" class="tick" text-anchor="middle">{NORMAL_MIN}</text>
         <text x={hx(NORMAL_MAX)} y="9" class="tick" text-anchor="middle">{NORMAL_MAX}</text>
         {#each hist as c, i}
-          {@const y = TOP + i * ROW}
+          {@const y = TOP - 8 + i * ROW}
           {@const flag = isOutsideNormal(c.length)}
-          <text x="2" y={y + 15} class="tick">{fmt(c.start)}</text>
-          <rect x={LEFT} {y} width={hx(c.length) - LEFT} height="20" rx="10" fill="rgba(255,255,255,0.16)" />
-          <rect x={LEFT} {y} width={Math.max(20, hx(c.periodLength) - LEFT)} height="20" rx="10" fill="var(--bloom)" />
-          {#if flag}<rect x={LEFT} {y} width={hx(c.length) - LEFT} height="20" rx="10" fill="none" stroke="var(--apricot)" stroke-width="1.5" stroke-dasharray="3 3" />{/if}
-          <text x={hx(c.length) + 7} y={y + 15} class="len" class:flag fill={flag ? "var(--apricot)" : "var(--text)"}>{c.length}</text>
+          {@const by = y + 12}
+          {@const out = isOut(c.start)}
+          <g class="hrow" class:out class:open={openCycle === c.start} role="button" tabindex="0" aria-expanded={openCycle === c.start}
+            aria-label="Cycle from {fmtLong(c.start)}, {c.length} days{out ? ', left out of predictions' : ''}"
+            onclick={() => (openCycle = openCycle === c.start ? null : c.start)}
+            onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCycle = openCycle === c.start ? null : c.start; } }}>
+            <rect x="0" y={y} width={RW} height={ROW} rx="10" class="hit" />
+            <text x="2" y={by + 15} class="tick">{fmt(c.start)}</text>
+            <g opacity={out ? 0.45 : 1}>
+              <rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="rgba(255,255,255,0.16)" />
+              <rect x={LEFT} y={by} width={Math.max(20, hx(c.periodLength) - LEFT)} height="20" rx="10" fill="var(--bloom)" />
+              {#if flag}<rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="none" stroke="var(--apricot)" stroke-width="1.5" stroke-dasharray="3 3" />{/if}
+              </g>
+            <text x={hx(c.length) + 7} y={by + 15} class="len" class:flag fill={flag ? "var(--apricot)" : "var(--text)"}>{c.length}</text>
+            {#if out}<text x={Math.max(LEFT + 30, hx(c.periodLength)) + 8} y={by + 15} class="left-out">Left out</text>{/if}
+          </g>
         {/each}
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>Period <i style="background:rgba(255,255,255,0.3)"></i>Rest of cycle <span class="band">Shaded band is 21 to 35 days</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>Period <i style="background:rgba(255,255,255,0.3)"></i>Rest of cycle <span class="band">Shaded band is 21 to 35 days. Tap a cycle for options.</span></div>
     </Glass>
+    {#if openInfo}
+      <Glass pad="4px 16px" class="leave">
+        <label class="switch">
+          <span class="txt"><span class="l">Leave out of predictions</span><span class="h">Cycle from {fmt(openInfo.start)}, {openInfo.length} days. Use this after illness or travel.</span></span>
+          <input type="checkbox" role="switch" checked={isOut(openInfo.start)} onchange={(e) => toggleOut(openInfo.start, e.currentTarget.checked)} />
+        </label>
+      </Glass>
+    {/if}
     {#if outside.length}
       <p class="note flagged">
         {outside.length === 1 ? "One cycle was" : outside.length + " cycles were"} shorter than 21 or longer than 35 days. Talk to a doctor if this keeps happening or worries you.
@@ -196,12 +235,25 @@
           <text x={B.l - 6} y={bbtView.y(v) + 4} class="tick" text-anchor="end">{v.toFixed(2)}</text>
         {/each}
         <path d={bbtView.path} fill="none" stroke="var(--pearl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-        {#each bbtView.pts as p}<circle cx={p.x} cy={p.y} r="3" fill={p.period ? "var(--bloom)" : "var(--pearl)"} />{/each}
+        {#each bbtView.marks as m}
+          {#if m.cover}<line x1={m.cover.x1} x2={m.cover.x2} y1={m.cover.y} y2={m.cover.y} stroke="var(--pearl)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />{/if}
+        {/each}
+        {#each bbtView.pts as p}<circle cx={p.x} cy={p.y} r="2.2" fill={p.period ? "var(--bloom)" : "var(--pearl)"} />{/each}
+        {#each bbtView.marks as m}
+          <path d="M{m.x} {m.y - 9} l6 6 l-6 6 l-6 -6 z" fill="var(--pearl)" stroke="var(--ink)" stroke-width="1.5" />
+        {/each}
         <text x={B.l} y={B.h - 6} class="tick">{fmt(bbtView.first)}</text>
         <text x={B.w - B.r} y={B.h - 6} class="tick" text-anchor="end">{fmt(bbtView.last)}</text>
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>Period days <span class="band">Temperature in °C</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>Period days <svg class="key" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5 z" fill="var(--pearl)" /></svg>Ovulation <svg class="key dash" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" x2="14" y1="2" y2="2" stroke="var(--pearl)" stroke-width="1.5" stroke-dasharray="3 3" /></svg>Coverline <span class="band">Temperature in °C</span></div>
     </Glass>
+    <p class="note">
+      {#if latestOv}
+        {latestOv.method === "temperature" ? "Your temperature rise points to ovulation on " : "Your positive test points to ovulation on "}{fmt(latestOv.date)}.
+      {:else}
+        No temperature rise found yet. It takes three high readings after six lower ones.
+      {/if}
+    </p>
   </section>
 {/if}
 
@@ -274,4 +326,22 @@
   .range { font-weight: 600; font-variant-numeric: tabular-nums; }
   .likely { color: var(--text-3); font-size: 13px; }
   .peri { margin: 18px 0; }
+  .hrow { cursor: pointer; outline: none; }
+  .hrow .hit { fill: transparent; }
+  .hrow.open .hit { fill: rgba(255,255,255,0.06); stroke: rgba(255,255,255,0.35); stroke-width: 1; }
+  .hrow:hover .hit { fill: rgba(255,255,255,0.05); }
+  .hrow:focus-visible .hit { stroke: var(--iris); stroke-width: 2; }
+  .left-out { fill: var(--text-2); font-size: 11.5px; font-family: var(--font-ui); font-weight: 550; }
+  .key { display: inline-block; width: 11px; height: 11px; margin-left: 6px; }
+  .key.dash { width: 16px; height: 4px; }
+  section :global(.leave) { margin-top: 10px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; }
+  .switch .txt { display: grid; gap: 2px; }
+  .switch .l { font-weight: 600; }
+  .switch .h { font-size: 13px; color: var(--text-2); }
+  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; transition: background 0.2s; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .switch input:checked { background: var(--iris); }
+  .switch input:checked::after { transform: translateX(20px); }
+  @media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }
 </style>
