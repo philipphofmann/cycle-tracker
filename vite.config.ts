@@ -7,6 +7,8 @@ import { VitePWA } from "vite-plugin-pwa";
 const NAME = "Cycle";
 
 export default defineConfig({
+  // Shown in About, so a tester can see which build runs.
+  define: { __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC") },
   plugins: [
     svelte(),
     VitePWA({

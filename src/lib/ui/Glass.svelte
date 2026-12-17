@@ -18,13 +18,18 @@
     border-radius: var(--r);
     padding: var(--pad);
     background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03) 60%), var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
-    backdrop-filter: blur(var(--blur)) saturate(180%);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,0.28),
       inset 0 -1px 0 rgba(255,255,255,0.06),
       var(--glass-shadow);
     isolation: isolate;
+  }
+  /* Only strong surfaces blur what lies behind them: the tab bar, sheets and sticky bars.
+     Cards in the page sit on a still, already soft background, where blur changes nothing
+     you can see but costs a lot while scrolling, mostly in Safari on iPhone. */
+  .strong {
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
   }
   .strong { background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 60%), var(--glass-fill-strong); }
   /* Specular rim: a gradient border drawn with a mask. */

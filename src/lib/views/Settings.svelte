@@ -359,7 +359,7 @@
     <h2>About</h2>
     <Glass>
       <div class="stack">
-        <p class="name"><span class="display">{APP_NAME}</span> <span class="s-hint">Version {APP_VERSION}</span></p>
+        <p class="name"><span class="display">{APP_NAME}</span> <span class="s-hint">Version {APP_VERSION}, build {typeof __BUILD__ === "string" ? __BUILD__ : "dev"}</span></p>
         <p class="s-hint">This app makes no network requests. Your data stays on this device.</p>
         <p class="s-hint">Predictions are estimates. They are not birth control.</p>
       </div>
