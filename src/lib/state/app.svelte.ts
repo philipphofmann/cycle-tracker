@@ -40,7 +40,7 @@ class AppState {
   periods = $derived(derivePeriods(Object.values(this.days)));
   cycles = $derived(deriveCycles(this.periods));
   stats = $derived(cycleStats(this.cycles, this.periods, this.settings));
-  predictions = $derived(predict(this.periods, this.stats, 12, this.today));
+  predictions = $derived(predict(this.periods, this.stats, 20, this.today));
   todayInfo = $derived(this.info(this.today));
 
   info(d: ISODate): DayInfo {

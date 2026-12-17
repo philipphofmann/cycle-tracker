@@ -7,7 +7,7 @@
   import MonthGrid from "../calendar/MonthGrid.svelte";
 
   const thisMonth = $derived(monthStart(app.today));
-  const months = $derived(Array.from({ length: 19 }, (_, i) => addMonths(thisMonth, i - 12)));
+  const months = $derived(Array.from({ length: 25 }, (_, i) => addMonths(thisMonth, i - 12)));
   let editMode = $state(false);
 
   async function pick(d: ISODate) {
