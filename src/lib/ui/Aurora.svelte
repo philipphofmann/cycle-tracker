@@ -6,7 +6,9 @@
   import { onMount } from "svelte";
   onMount(() => {
     // Only Chromium renders SVG filters inside backdrop-filter today.
-    if ("userAgentData" in navigator) document.documentElement.classList.add("refract");
+    // Phones skip it. The filter reruns on every scroll frame under the fixed tab bar, which stutters on mobile GPUs.
+    const phone = matchMedia("(pointer: coarse)").matches;
+    if ("userAgentData" in navigator && !phone) document.documentElement.classList.add("refract");
   });
 </script>
 
