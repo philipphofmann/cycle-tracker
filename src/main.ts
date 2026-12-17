@@ -5,6 +5,10 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App.svelte";
 import { app } from "./lib/state/app.svelte";
 
+// Test switch for slow phones. ?fx=off turns off blur, shadows and grain, so a tester can compare scrolling.
+const fx = new URLSearchParams(location.search).get("fx");
+if (fx) document.documentElement.dataset.fx = fx;
+
 mount(App, { target: document.getElementById("app")! });
 
 // The service worker caches the app files so it opens offline. It talks only to this origin.

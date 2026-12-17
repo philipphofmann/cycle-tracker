@@ -60,3 +60,8 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Test switch, see main.ts. Lets a tester compare scrolling without the costly effects. */
+html[data-fx="off"] *, html[data-fx="off"] *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+html[data-fx="off"] .grain { display: none !important; }
+html[data-fx="noblur"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
