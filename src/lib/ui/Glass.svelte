@@ -1,0 +1,46 @@
+<!--
+  Glass surface. Every browser gets blur and saturation with a specular edge.
+  Chromium also gets light refraction through the SVG filter in Aurora.svelte.
+-->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  let { children, strong = false, radius = "var(--r-m)", pad = "16px", class: cls = "", ...rest }:
+    { children: Snippet; strong?: boolean; radius?: string; pad?: string; class?: string; [k: string]: unknown } = $props();
+</script>
+
+<div class="glass {cls}" class:strong style:--r={radius} style:--pad={pad} {...rest}>
+  {@render children()}
+</div>
+
+<style>
+  .glass {
+    position: relative;
+    border-radius: var(--r);
+    padding: var(--pad);
+    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03) 60%), var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.28),
+      inset 0 -1px 0 rgba(255,255,255,0.06),
+      var(--glass-shadow);
+    isolation: isolate;
+  }
+  .strong { background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 60%), var(--glass-fill-strong); }
+  /* Specular rim: a gradient border drawn with a mask. */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgba(255,255,255,0.55), rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.02) 65%, rgba(255,255,255,0.28));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  :global(html.refract) .glass {
+    backdrop-filter: blur(calc(var(--blur) * 0.8)) saturate(190%) url(#lg-refract);
+  }
+</style>

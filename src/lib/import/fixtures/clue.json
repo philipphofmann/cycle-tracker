@@ -1,0 +1,78 @@
+[
+ {
+  "type": "period",
+  "date": "2026-03-01",
+  "value": {
+   "option": "light"
+  }
+ },
+ {
+  "type": "period",
+  "date": "2026-03-02",
+  "value": {
+   "option": "heavy"
+  }
+ },
+ {
+  "type": "period",
+  "date": "2026-03-03",
+  "value": {
+   "option": "very_heavy"
+  }
+ },
+ {
+  "type": "period",
+  "date": "2026-03-04",
+  "value": {
+   "option": "none"
+  }
+ },
+ {
+  "type": "spotting",
+  "date": "2026-03-05"
+ },
+ {
+  "type": "pain",
+  "date": "2026-03-02",
+  "value": [
+   {
+    "option": "cramps"
+   },
+   {
+    "option": "jaw_tension"
+   }
+  ]
+ },
+ {
+  "type": "mood",
+  "date": "2026-03-02",
+  "value": [
+   {
+    "option": "happy"
+   }
+  ]
+ },
+ {
+  "type": "tests",
+  "date": "2026-03-14",
+  "value": [
+   {
+    "option": "ovulation_positive"
+   }
+  ]
+ },
+ {
+  "type": "period",
+  "date": "2026-02-31",
+  "value": {
+   "option": "medium"
+  }
+ },
+ {
+  "type": "period",
+  "value": {
+   "option": "medium"
+  }
+ },
+ "junk"
+]

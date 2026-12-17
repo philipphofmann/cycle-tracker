@@ -1,0 +1,81 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { app } from "./lib/state/app.svelte";
+  import { DB_NAME, DEMO, demoEntries } from "./lib/demo";
+  import { addDays } from "./lib/core/dates";
+  import Aurora from "./lib/ui/Aurora.svelte";
+  import TabBar, { type Tab } from "./lib/ui/TabBar.svelte";
+  import Today from "./lib/views/Today.svelte";
+  import Calendar from "./lib/views/Calendar.svelte";
+  import Insights from "./lib/views/Insights.svelte";
+  import Settings from "./lib/views/Settings.svelte";
+  import Welcome from "./lib/views/Welcome.svelte";
+  import Unlock from "./lib/views/Unlock.svelte";
+  import LogSheet from "./lib/views/LogSheet.svelte";
+  import { PHASE_COLOR } from "./lib/ui/phase";
+  import { clearPlan, syncPlan } from "./lib/notify/plan";
+
+  const q = new URLSearchParams(location.search);
+  app.tab = (q.get("view") as Tab) ?? "today";
+
+  onMount(async () => {
+    await app.init(DB_NAME, DEMO ? demoEntries : undefined);
+    if (q.has("log")) app.editing = app.today;
+    // Demo flags for design checks: ?demo&mode=conceive&pill
+    if (DEMO && app.status === "unlocked") {
+      const mode = q.get("mode");
+      if (mode) await app.updateSettings({ mode: mode as typeof app.settings.mode });
+      const ring = q.get("ring");
+      if (ring) await app.setExtra("ringStyle", ring);
+      if (q.has("pill")) await app.setExtra("pill", { enabled: true, type: "21+7", start: addDays(app.today, -9), time: "08:00" });
+      if (mode === "pregnancy") await app.setExtra("pregnancy", { lmp: addDays(app.today, -95) });
+    }
+    // Refresh "today" when the app comes back after midnight.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") app.today = new Date().toLocaleDateString("sv-SE");
+    });
+  });
+
+  // Keep the notification plan in step with the predictions. It holds only dates and neutral text.
+  $effect(() => {
+    if (app.status === "unlocked") {
+      app.predictions;
+      app.settings.reminderLeadDays;
+      syncPlan(app).catch(() => {});
+    } else if (app.status === "new") {
+      clearPlan().catch(() => {});
+    }
+  });
+
+  $effect(() => {
+    document.documentElement.style.setProperty("--phase", PHASE_COLOR[app.todayInfo.phase]);
+  });
+</script>
+
+<Aurora />
+
+{#if app.status === "loading"}
+  <!-- Opening the database takes a few milliseconds. -->
+{:else if app.status === "new"}
+  <Welcome />
+{:else if app.status === "locked"}
+  <Unlock />
+{:else}
+  <main>
+    {#if app.tab === "today"}<Today />
+    {:else if app.tab === "calendar"}<Calendar />
+    {:else if app.tab === "insights"}<Insights />
+    {:else}<Settings />{/if}
+  </main>
+  <TabBar bind:tab={app.tab} />
+  {#if app.editing}<LogSheet date={app.editing} onclose={() => (app.editing = null)} />{/if}
+{/if}
+
+<style>
+  main {
+    min-height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(var(--safe-top) + 20px) 18px calc(var(--safe-bottom) + 120px);
+  }
+</style>

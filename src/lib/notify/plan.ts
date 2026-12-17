@@ -1,0 +1,51 @@
+// The reminder plan. The page writes it. The service worker reads it and shows the notifications.
+import { addDays, diffDays, today as localToday, type ISODate } from "../core/dates";
+import { clearAll, readPlan, readShown, writePlan, type PlanItem } from "./db";
+
+export type { PlanItem } from "./db";
+
+export const DEFAULT_TITLE = "Heads-up";
+export const DEFAULT_BODY = "Check your app";
+/** A reminder that is more than this many days late is dropped. */
+export const MAX_LATE_DAYS = 1;
+
+interface Source {
+  predictions: { start: ISODate }[];
+  settings: { reminderLeadDays: number };
+}
+
+/** One reminder per predicted period, lead days before the start. Dates before from are skipped. */
+export function buildPlan(
+  predictions: { start: ISODate }[],
+  leadDays: number,
+  from: ISODate,
+  text: { title?: string; body?: string } = {},
+): PlanItem[] {
+  const lead = Number.isFinite(leadDays) ? Math.max(0, Math.round(leadDays)) : 0;
+  const seen = new Set<ISODate>();
+  const out: PlanItem[] = [];
+  for (const p of predictions) {
+    const date = addDays(p.start, -lead);
+    if (date < from || seen.has(date)) continue;
+    seen.add(date);
+    out.push({ date, title: text.title ?? DEFAULT_TITLE, body: text.body ?? DEFAULT_BODY });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Plan items that are due today or up to MAX_LATE_DAYS late and not shown yet. */
+export function dueItems(plan: PlanItem[], shown: Set<ISODate>, now: ISODate): PlanItem[] {
+  return plan.filter((i) => !shown.has(i.date) && i.date <= now && diffDays(i.date, now) <= MAX_LATE_DAYS);
+}
+
+/** Rewrites the stored plan from app state. Call it after data or settings change. */
+export async function syncPlan(source: Source, now: ISODate = localToday()): Promise<PlanItem[]> {
+  const plan = buildPlan(source.predictions, source.settings.reminderLeadDays, now);
+  await writePlan(plan, addDays(now, -30));
+  return plan;
+}
+
+/** Removes the stored plan, for example when the user turns reminders off. */
+export async function clearPlan(): Promise<void> { await clearAll(); }
+
+export { readPlan, readShown };

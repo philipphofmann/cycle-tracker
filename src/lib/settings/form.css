@@ -1,0 +1,46 @@
+/* Shared form styles for Welcome, Unlock and Settings. All classes start with s-. */
+.s-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--glass-edge); background: var(--glass-fill-strong); color: var(--text);
+  font-weight: 600; font-size: 16px; transition: transform 0.15s, background 0.2s;
+}
+.s-btn:active:not(:disabled) { transform: scale(0.97); }
+/* Three tiers. Primary is bloom. Secondary is the default. Disabled is quiet glass. */
+.s-btn:disabled, .s-btn.primary:disabled { background: var(--glass-fill); border-color: var(--glass-edge); color: var(--text-3); box-shadow: none; cursor: default; }
+.s-btn.primary { background: var(--bloom); border-color: transparent; color: var(--ink); font-weight: 600; }
+.s-btn.danger { background: var(--glass-fill); border: 1px solid rgba(255, 61, 110, 0.3); color: var(--bloom-soft); }
+.s-btn.danger:disabled { background: var(--glass-fill); border-color: var(--glass-edge); color: var(--text-3); }
+.s-btn.quiet { background: none; border-color: transparent; color: var(--text-2); }
+.s-btn.block { width: 100%; }
+.s-field { display: grid; gap: 6px; }
+.s-label { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.s-input {
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--r-s);
+  background: rgba(10, 4, 18, 0.35); border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text); font: inherit; font-size: 17px;
+}
+.s-input::placeholder { color: var(--text-3); }
+.s-input:focus-visible { outline: 2px solid var(--pearl); outline-offset: 2px; }
+.s-hint { margin: 0; font-size: 14px; color: var(--text-2); }
+.s-err { margin: 0; font-size: 14px; color: var(--bloom-soft); font-weight: 560; }
+.s-ok { margin: 0; font-size: 14px; color: var(--mint); font-weight: 560; }
+
+/* Grouped rows. A details element inside Glass with pad 0. */
+.s-group { display: grid; overflow: hidden; border-radius: inherit; }
+.s-fold { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.s-fold:first-child { border-top: 0; }
+.s-fold > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px;
+  list-style: none; cursor: pointer; background: var(--glass-fill-strong);
+}
+.s-fold > summary::-webkit-details-marker { display: none; }
+.s-fold > summary .t { font-weight: 600; }
+.s-fold > summary .st { margin-left: auto; font-size: 14px; color: var(--text-2); text-align: right; }
+.s-fold > summary::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.2s;
+}
+.s-fold[open] > summary::after { transform: rotate(-135deg); }
+.s-fold > summary:focus-visible { outline-offset: -3px; }
+.s-fold .s-body { display: grid; gap: 14px; padding: 16px; }

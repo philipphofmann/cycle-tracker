@@ -1,0 +1,85 @@
+{
+ "periods": [
+  {
+   "id": "1",
+   "date": "2026-03-01",
+   "period_id": "1"
+  },
+  {
+   "id": "2",
+   "date": "2026-03-02",
+   "period_id": "1"
+  },
+  {
+   "id": "3",
+   "date": "2026-03-03",
+   "period_id": "1"
+  },
+  {
+   "id": "4",
+   "period_id": "1"
+  },
+  {
+   "id": "5",
+   "date": "2026-02-30",
+   "period_id": "2"
+  }
+ ],
+ "symptoms": [
+  {
+   "id": "1",
+   "symptom_name": "Heavy_Flow"
+  },
+  {
+   "id": "2",
+   "symptom_name": "Medium_Flow"
+  },
+  {
+   "id": "3",
+   "symptom_name": "Light_Flow"
+  },
+  {
+   "id": "4",
+   "symptom_name": "Sore knees"
+  },
+  {
+   "id": "5",
+   "symptom_name": "Cramps"
+  }
+ ],
+ "symptom_date": [
+  {
+   "id": "1",
+   "symptom_date": "2026-03-01",
+   "symptom_id": "2"
+  },
+  {
+   "id": "2",
+   "symptom_date": "2026-03-02",
+   "symptom_id": "1"
+  },
+  {
+   "id": "3",
+   "symptom_date": "2026-03-14",
+   "symptom_id": "4"
+  },
+  {
+   "id": "4",
+   "symptom_date": "2026-03-02",
+   "symptom_id": "5"
+  }
+ ],
+ "ovulations": [
+  {
+   "id": "1",
+   "date": "2026-03-15"
+  }
+ ],
+ "app_settings": [
+  {
+   "id": "1",
+   "setting_key": "reminder_days",
+   "setting_value": "2"
+  }
+ ]
+}

@@ -1,0 +1,629 @@
+<!--
+  Log sheet. A bottom sheet over the aurora. Every change saves at once.
+  The sheet edits one day at a time. The arrows in the header switch the day.
+-->
+<script lang="ts">
+  import { onMount, tick, untrack } from "svelte";
+  import { app } from "../state/app.svelte";
+  import { addDays } from "../core/dates";
+  import { CATEGORIES } from "../core/tags";
+  import type { Flow } from "../core/model";
+  import Glass from "../ui/Glass.svelte";
+  import { PHASE_COLOR } from "../ui/phase";
+
+  let { date, onclose }: { date: string; onclose: () => void } = $props();
+
+  const FLOWS: { id: Flow | null; label: string; level: number }[] = [
+    { id: null, label: "None", level: 0 },
+    { id: "spotting", label: "Spotting", level: 0.15 },
+    { id: "light", label: "Light", level: 0.4 },
+    { id: "medium", label: "Medium", level: 0.7 },
+    { id: "heavy", label: "Heavy", level: 1 },
+  ];
+  const DROP = "M12 2.5C12 2.5 4.5 12 4.5 18.2a7.5 7.5 0 0 0 15 0C19.5 12 12 2.5 12 2.5Z";
+  let changed = false;
+
+  // The day being edited. It starts at the date prop and moves with the arrows.
+  let cur = $state(untrack(() => date));
+  let flow = $state<Flow | null>(null);
+  let tags = $state<string[]>([]);
+  let bbt = $state<number | null>(null);
+  let note = $state("");
+  let saved = $state<"idle" | "saved" | "error">("idle");
+  let closing = $state(false);
+  let ready = $state(false);
+
+  let sheet: HTMLElement;
+  let scroller: HTMLElement;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let savedTimer: ReturnType<typeof setTimeout> | undefined;
+  let dirty = false;
+
+  const info = $derived(app.info(cur));
+  const color = $derived(PHASE_COLOR[info.phase]);
+  const title = $derived(new Date(cur + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }));
+  const sub = $derived.by(() => {
+    if (cur === app.today) return "Today";
+    const n = Math.round((new Date(cur + "T12:00").getTime() - new Date(app.today + "T12:00").getTime()) / 86_400_000);
+    if (n === -1) return "Yesterday";
+    if (n === 1) return "Tomorrow";
+    return n < 0 ? Math.abs(n) + " days ago" : "In " + n + " days";
+  });
+  const visible = $derived(CATEGORIES.filter((c) => !c.modes || c.modes.includes(app.settings.mode)));
+
+  function load(d: string) {
+    const e = app.days[d];
+    flow = e?.flow ?? null;
+    tags = e ? [...e.tags] : [];
+    bbt = e?.bbt ?? null;
+    note = e?.note ?? "";
+  }
+  untrack(() => load(cur));
+
+  async function persist() {
+    clearTimeout(timer);
+    dirty = false;
+    try {
+      await app.saveDay({
+        date: cur,
+        flow: flow ?? undefined,
+        tags: [...tags],
+        bbt: bbt ?? undefined,
+        note: note.trim() || undefined,
+        updatedAt: Date.now(),
+      });
+      saved = "saved";
+      changed = true;
+    } catch {
+      saved = "error";
+    }
+    clearTimeout(savedTimer);
+    if (saved === "saved") savedTimer = setTimeout(() => (saved = "idle"), 1800);
+  }
+  /** Text fields wait for a pause in typing. */
+  function later() {
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(persist, 450);
+  }
+  async function flush() {
+    if (dirty) await persist();
+  }
+
+  function setFlow(f: Flow | null) {
+    flow = f;
+    persist();
+  }
+  function toggle(id: string) {
+    tags = tags.includes(id) ? tags.filter((t) => t !== id) : [...tags, id];
+    persist();
+  }
+  function setBbt(v: number | null) {
+    bbt = v == null || Number.isNaN(v) ? null : Math.round(Math.min(45, Math.max(30, v)) * 10) / 10;
+    later();
+  }
+  function stepBbt(delta: number) {
+    setBbt(bbt == null ? 36.5 : bbt + delta);
+    flush();
+  }
+  function onBbtInput(e: Event) {
+    const raw = (e.currentTarget as HTMLInputElement).value;
+    if (raw === "") { bbt = null; later(); return; }
+    const v = parseFloat(raw);
+    if (!Number.isNaN(v) && v >= 30 && v <= 45) { bbt = Math.round(v * 10) / 10; later(); }
+  }
+
+  async function go(n: number) {
+    await flush();
+    cur = addDays(cur, n);
+    load(cur);
+    saved = "idle";
+    scroller?.scrollTo({ top: 0 });
+  }
+
+  // Custom tags
+  let adding = $state<string | null>(null);
+  let newLabel = $state("");
+  async function startAdd(cat: string) {
+    adding = cat;
+    newLabel = "";
+    await tick();
+    sheet.querySelector<HTMLInputElement>(".addinput")?.focus();
+  }
+  async function commitAdd() {
+    const cat = adding;
+    const label = newLabel.trim();
+    adding = null;
+    if (!cat || !label) return;
+    try {
+      const t = await app.addCustomTag(label, cat);
+      if (!tags.includes(t.id)) tags = [...tags, t.id];
+      await persist();
+    } catch {
+      saved = "error";
+    }
+  }
+
+  // Closing
+  let dragY = $state(0);
+  let dragging = $state(false);
+  async function close() {
+    if (closing) return;
+    await flush();
+    closing = true;
+    if (changed) (app as { markLogged?: () => void }).markLogged?.();
+    setTimeout(onclose, 240);
+  }
+
+  let startY = 0, startT = 0, lastY = 0, lastT = 0;
+  function dragStart(e: PointerEvent) {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    dragging = true;
+    startY = lastY = e.clientY;
+    startT = lastT = e.timeStamp;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function dragMove(e: PointerEvent) {
+    if (!dragging) return;
+    dragY = Math.max(0, e.clientY - startY);
+    lastY = e.clientY;
+    lastT = e.timeStamp;
+  }
+  function dragEnd(e: PointerEvent) {
+    if (!dragging) return;
+    dragging = false;
+    const v = (e.clientY - startY) / Math.max(1, e.timeStamp - startT);
+    if (dragY > 110 || (v > 0.6 && dragY > 30)) close();
+    dragY = 0;
+  }
+
+  // Keyboard, focus trap and viewport
+  const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  function onKey(e: KeyboardEvent) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (adding) adding = null;
+      else close();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const els = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    const active = document.activeElement;
+    if (!sheet.contains(active)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  }
+
+  let kb = $state(0);
+  let vvh = $state(0);
+  onMount(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const vv = window.visualViewport;
+    const sync = () => {
+      vvh = vv ? vv.height : window.innerHeight;
+      kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    };
+    sync();
+    vv?.addEventListener("resize", sync);
+    vv?.addEventListener("scroll", sync);
+    document.addEventListener("keydown", onKey, true);
+    requestAnimationFrame(() => { ready = true; });
+    sheet.focus({ preventScroll: true });
+    return () => {
+      vv?.removeEventListener("resize", sync);
+      vv?.removeEventListener("scroll", sync);
+      document.removeEventListener("keydown", onKey, true);
+      document.body.style.overflow = prevOverflow;
+      clearTimeout(savedTimer);
+      if (dirty) persist();
+      prevFocus?.focus?.({ preventScroll: true });
+    };
+  });
+
+  function onFocusIn(e: FocusEvent) {
+    const el = e.target as HTMLElement;
+    if (el.matches("input, textarea")) setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 280);
+  }
+</script>
+
+<div class="backdrop" class:open={ready && !closing} onpointerdown={close} role="presentation"></div>
+
+<div
+  class="sheet"
+  class:open={ready && !closing}
+  class:dragging
+  bind:this={sheet}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Log {title}"
+  tabindex="-1"
+  onfocusin={onFocusIn}
+  style:--c={color}
+  style:--kb="{kb}px"
+  style:--vvh={vvh ? vvh + "px" : "100dvh"}
+  style:transform={dragY ? "translateY(" + dragY + "px)" : undefined}
+>
+  <Glass strong radius="var(--r-l) var(--r-l) 0 0" pad="0">
+    <div class="field" aria-hidden="true"></div>
+    <div class="col">
+      <header
+        class="head"
+        role="presentation"
+        onpointerdown={dragStart}
+        onpointermove={dragMove}
+        onpointerup={dragEnd}
+        onpointercancel={dragEnd}
+      >
+        <div class="top">
+          <div class="grip" aria-hidden="true"></div>
+          <button class="closebtn" onclick={close} aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="nav">
+          <button class="arrow" onclick={() => go(-1)} aria-label="Previous day">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="when">
+            <h2 class="display">{title}</h2>
+            <p>{sub}</p>
+          </div>
+          <button class="arrow" onclick={() => go(1)} aria-label="Next day">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div class="status" role="status" aria-live="polite">
+          {#if saved === "saved"}
+            <span class="ok"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Saved</span>
+          {:else if saved === "error"}
+            <span class="err">Could not save</span>
+          {/if}
+        </div>
+      </header>
+
+      <div class="scroll" bind:this={scroller}>
+        <section aria-labelledby="flow-h">
+          <h3 id="flow-h">Flow</h3>
+          <div class="flows" role="group" aria-labelledby="flow-h">
+            {#each FLOWS as f (f.label)}
+              {@const on = (flow ?? null) === f.id}
+              <button class="flow" class:on aria-pressed={on} onclick={() => setFlow(f.id)}>
+                {#if f.id === null}
+                  <svg viewBox="0 0 24 30" width="30" height="36" aria-hidden="true">
+                    <circle class="outline" cx="12" cy="16" r="8" fill="none" stroke-width="1.6" />
+                    <path class="outline" d="M6.3 21.7L17.7 10.3" fill="none" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                {:else}
+                  <svg viewBox="0 0 24 30" width="30" height="36" aria-hidden="true">
+                    <path d={DROP} fill="var(--bloom)" fill-opacity={f.level} />
+                    <path class="outline" d={DROP} fill="none" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                {/if}
+                <span>{f.label}</span>
+              </button>
+            {/each}
+          </div>
+        </section>
+
+        {#each visible as cat (cat.id)}
+          {@const custom = app.customTags.filter((t) => t.category === cat.id)}
+          <section aria-labelledby="cat-{cat.id}">
+            <div class="sechead">
+              <h3 id="cat-{cat.id}">{cat.label}</h3>
+              {#if adding !== cat.id}
+                <button class="addtag" onclick={() => startAdd(cat.id)} aria-label="Add tag in {cat.label}">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  Add tag
+                </button>
+              {/if}
+            </div>
+            <div class="chips" role="group" aria-labelledby="cat-{cat.id}">
+              {#each [...cat.tags, ...custom] as t (t.id)}
+                {@const on = tags.includes(t.id)}
+                <button class="chip" class:on aria-pressed={on} onclick={() => toggle(t.id)}>{t.label}</button>
+              {/each}
+              {#if adding === cat.id}
+                <form class="addform" onsubmit={(e) => { e.preventDefault(); commitAdd(); }}>
+                  <input
+                    class="addinput"
+                    bind:value={newLabel}
+                    maxlength="30"
+                    placeholder="Name your tag"
+                    aria-label="New tag in {cat.label}"
+                    autocomplete="off"
+                    enterkeyhint="done"
+                  />
+                  <button class="chip on" type="submit" disabled={!newLabel.trim()}>Add</button>
+                </form>
+              {/if}
+            </div>
+          </section>
+        {/each}
+
+        <section aria-labelledby="bbt-h">
+          <h3 id="bbt-h">Temperature and note</h3>
+          <div class="bbt">
+            <button class="step" onclick={() => stepBbt(-0.1)} aria-label="Lower temperature by 0.1">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+            </button>
+            <label class="temp">
+              <span class="sr">Basal body temperature in °C</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                step="0.1"
+                min="30"
+                max="45"
+                placeholder="36.5"
+                value={bbt ?? ""}
+                oninput={onBbtInput}
+                onblur={flush}
+              />
+              <span class="unit" aria-hidden="true">°C</span>
+            </label>
+            <button class="step" onclick={() => stepBbt(0.1)} aria-label="Raise temperature by 0.1">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <label class="notebox">
+            <span class="sr">Note</span>
+            <textarea
+              rows="3"
+              placeholder="Anything worth remembering about this day"
+              bind:value={note}
+              oninput={later}
+              onblur={flush}
+            ></textarea>
+          </label>
+        </section>
+        <div class="end"></div>
+      </div>
+      <Glass strong radius="0" pad="12px 20px calc(12px + var(--safe-bottom))" class="foot">
+        <button class="done" onclick={close}>Done</button>
+      </Glass>
+    </div>
+  </Glass>
+</div>
+
+<style>
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(10, 4, 18, 0.6);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .backdrop.open { opacity: 1; }
+
+  .sheet {
+    position: fixed;
+    z-index: 101;
+    left: 0;
+    right: 0;
+    bottom: var(--kb, 0px);
+    margin: 0 auto;
+    width: min(100%, 560px);
+    transform: translateY(105%);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    outline: none;
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet:not(.open) { transition-duration: 0.24s; transition-timing-function: ease-in; }
+  .sheet.dragging { transition: none; }
+
+  .field {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(23, 13, 34, 0.82), rgba(23, 13, 34, 0.82)),
+      radial-gradient(120% 60% at 15% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 70%),
+      radial-gradient(90% 50% at 100% 100%, color-mix(in srgb, var(--bloom) 16%, transparent), transparent 70%);
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    max-height: min(calc(var(--vvh) - var(--safe-top) - 12px), 92dvh);
+  }
+
+  .head {
+    flex: none;
+    padding: 8px 12px 6px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .grip {
+    width: 42px;
+    height: 5px;
+    margin: 2px auto 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.34);
+  }
+  .nav { display: flex; align-items: center; gap: 4px; }
+  .when { flex: 1; min-width: 0; text-align: center; }
+  h2 { margin: 0; font-size: 1.45rem; font-weight: 500; line-height: 1.15; }
+  .when p { margin: 2px 0 0; font-size: 0.85rem; color: var(--text-2); }
+  .arrow, .step {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .arrow:hover, .step:hover { background: rgba(255, 255, 255, 0.15); }
+  .arrow:active, .step:active { transform: scale(0.92); }
+
+  .status { height: 18px; text-align: center; font-size: 0.8rem; color: var(--text-3); }
+  .ok, .err { display: inline-flex; align-items: center; gap: 5px; animation: fade 0.3s ease; }
+  .ok { color: var(--mint); }
+  .err { color: var(--bloom-soft); }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } }
+
+  .scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 18px 0;
+  }
+  section { padding: 12px 0 6px; }
+  h3 { margin: 0 0 10px; font-size: 0.9rem; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
+  .end { height: 12px; }
+  .top { position: relative; display: flex; justify-content: center; align-items: center; height: 44px; }
+  .top .grip { margin: 0; }
+  .closebtn {
+    position: absolute; right: 0; top: 0;
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08);
+    color: var(--text); cursor: pointer; transition: background 0.2s, transform 0.15s;
+  }
+  .closebtn:hover { background: rgba(255, 255, 255, 0.15); }
+  .closebtn:active { transform: scale(0.92); }
+  .sechead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 2px; }
+  .sechead h3 { margin: 0; }
+  .addtag {
+    min-height: 44px; padding: 0 4px 0 12px; display: inline-flex; align-items: center; gap: 5px;
+    border: 0; background: transparent; color: var(--text-2); font-size: 13px; cursor: pointer;
+  }
+  .addtag:hover { color: var(--text); }
+  :global(.foot) { flex: none; }
+  .done {
+    width: 100%; min-height: 48px; border: 0; border-radius: var(--r-m);
+    background: var(--bloom); color: var(--ink); font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .done:active { transform: scale(0.98); }
+
+  /* Flow */
+  .flows { display: grid; grid-template-columns: repeat(5, minmax(0, 64px)); justify-content: space-between; gap: 6px; }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 78px;
+    padding: 0 2px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--r-s);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-2);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, color 0.2s;
+  }
+  .flow:active { transform: scale(0.94); }
+  .flow.on { color: var(--text); border-color: var(--glass-edge); background: var(--glass-fill-strong); }
+  .flow .outline { stroke: rgba(255, 255, 255, 0.4); transition: stroke 0.2s; }
+  .flow.on .outline { stroke: var(--bloom-soft); }
+  .flow:first-child.on .outline { stroke: var(--text); }
+  
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, box-shadow 0.25s;
+  }
+  .chip:active { transform: scale(0.95); }
+  .chip.on {
+    border-color: color-mix(in srgb, var(--c) 80%, white 10%);
+    background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.06));
+    box-shadow: 0 6px 18px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+    .chip:disabled { opacity: 0.45; cursor: default; }
+  .addform { display: inline-flex; gap: 8px; flex: 1 1 220px; }
+  .addinput {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: rgba(10, 4, 18, 0.35);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  /* Temperature and note */
+  .bbt { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .temp {
+    flex: 1;
+    position: relative;
+    display: block;
+  }
+  .temp input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 44px 0 16px;
+    border-radius: var(--r-s);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 4, 18, 0.3);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .temp input::-webkit-inner-spin-button, .temp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+  .notebox textarea {
+    display: block;
+    width: 100%;
+    min-height: 88px;
+    padding: 12px 14px;
+    resize: none;
+    border-radius: var(--r-s);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 4, 18, 0.3);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-3); }
+  .temp input:focus, .notebox textarea:focus, .addinput:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 380px) {
+    .scroll { padding-inline: 14px; }
+    .flows { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .flow { font-size: 0.68rem; }
+    h2 { font-size: 1.25rem; }
+    .chip { padding: 0 13px; font-size: 0.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .backdrop { transition-duration: 0.01ms !important; }
+  }
+</style>

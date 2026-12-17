@@ -1,0 +1,62 @@
+/* Design tokens. Night plum base, color fields behind glass that follow the cycle phase. */
+:root {
+  --ink: #170d22;          /* base, deep plum */
+  --ink-2: #24142f;
+  --text: #f7eef8;
+  --text-2: rgba(247, 238, 248, 0.68);
+  --text-3: rgba(247, 238, 248, 0.42);
+
+  --bloom: #ff3d6e;        /* period */
+  --bloom-soft: #ff8fab;
+  --iris: #8f7bff;         /* fertile window */
+  --pearl: #e3d8ff;        /* ovulation */
+  --apricot: #ffb38a;      /* luteal */
+  --mint: #7ce0c3;         /* follicular */
+
+  --glass-fill: rgba(255, 255, 255, 0.075);
+  --glass-fill-strong: rgba(255, 255, 255, 0.13);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 20px 50px -20px rgba(5, 0, 15, 0.7);
+  --blur: 26px;
+
+  --r-s: 14px;
+  --r-m: 22px;
+  --r-l: 32px;
+
+  /* One family for everything. Big numbers use light weights, headlines use semibold. */
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* The current phase color. Today.svelte and the aurora read it. */
+  --phase: var(--mint);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pearl); outline-offset: 3px; border-radius: 8px; }
+
+.display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

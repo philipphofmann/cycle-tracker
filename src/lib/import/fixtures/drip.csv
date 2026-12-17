@@ -1,0 +1,9 @@
+date,temperature.value,temperature.exclude,temperature.time,temperature.note,bleeding.value,bleeding.exclude,mucus.feeling,mucus.texture,mucus.value,mucus.exclude,cervix.opening,cervix.firmness,cervix.position,cervix.exclude,note.value,desire.value,sex.solo,sex.partner,sex.condom,sex.pill,sex.iud,sex.patch,sex.ring,sex.implant,sex.diaphragm,sex.none,sex.other,sex.note,pain.cramps,pain.ovulationPain,pain.headache,pain.backache,pain.nausea,pain.tenderBreasts,pain.migraine,pain.other,pain.note,mood.happy,mood.sad,mood.stressed,mood.balanced,mood.fine,mood.anxious,mood.energetic,mood.fatigue,mood.angry,mood.other,mood.note
+2026-03-01,,,,,2,true,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03-02,,,,,1,,,,,,,,,,,,,,true,,,,,,,,,,true,,,,,,,,,,,true,,,,,,,,
+2026-03-03,36.65,false,,,3,,,,,,,,,,"slept badly
+woke at ""5""",,,,,,,,,,,,,,,,,,,,true,,,true,,,,,,,,,,
+2026-03-04,,,,,0,,,2,,,1,,,,,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03-05,,,,,,,,,,,,,,,only a note,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-02-30,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+nope,,,,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
