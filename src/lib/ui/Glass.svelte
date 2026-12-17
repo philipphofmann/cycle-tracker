@@ -1,6 +1,6 @@
 <!--
   Glass surface. Every browser gets blur and saturation with a specular edge.
-  Chromium also gets light refraction through the SVG filter in Aurora.svelte.
+  Strong surfaces in Chromium also get light refraction through the SVG filter in Aurora.svelte.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -40,7 +40,8 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     pointer-events: none;
   }
-  :global(html.refract) .glass {
+  /* The refraction filter is costly. Only strong surfaces get it: the tab bar and sheets. */
+  :global(html.refract) .glass.strong {
     backdrop-filter: blur(calc(var(--blur) * 0.8)) saturate(190%) url(#lg-refract);
   }
 </style>
