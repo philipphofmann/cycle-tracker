@@ -260,6 +260,7 @@ section { padding: 56px 0; }
   background: var(--glass); box-shadow: var(--glass-shadow);
   color: var(--ink); font-weight: 650; font-size: 14px;
 }
+.install-cta { margin: -12px 0 28px; }
 .install-note { margin-top: 24px; color: var(--ink-faint); font-size: 15.5px; max-width: 44em; }
 
 /* FAQ */
