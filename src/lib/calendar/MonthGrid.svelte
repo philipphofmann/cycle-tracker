@@ -78,7 +78,8 @@
   h2 { margin: 0 0 6px 4px; font-size: 26px; font-weight: 420; }
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
   .cell {
-    position: relative; display: block; width: 100%; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    width: 100%; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
   /* The fertile band sits behind the number row only, centered on the 36px circle. */
@@ -102,6 +103,9 @@
   .n.today { font-weight: 600; }
   .n.today::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--text); pointer-events: none; }
   .n.today.logged::after { inset: -4px; }
+  /* Inside the fertile band the today ring stays within the band. */
+  .cell.band .n.today::after { inset: 0; }
+  .cell.band .n.today.logged::after { inset: -1px; }
   .mark { position: absolute; top: 42px; left: calc(50% - 5px); width: 10px; height: 2px; border-radius: 1px; background: var(--text-2); pointer-events: none; }
-  .ovu { position: absolute; top: 1px; left: calc(50% - 4px); width: 8px; height: 8px; background: var(--pearl); transform: rotate(45deg); pointer-events: none; }
+  .ovu { position: absolute; top: -2px; left: calc(50% - 3.5px); width: 7px; height: 7px; background: var(--pearl); transform: rotate(45deg); pointer-events: none; }
 </style>
