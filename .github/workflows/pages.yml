@@ -1,11 +1,12 @@
 name: Publish app
 
-# Builds the app from this commit and publishes it on GitHub Pages.
-# The build log shows which commit runs at the app address.
+# Builds the app from the branch "live" and publishes it on GitHub Pages.
+# New work lands on main and on test.ovavis.com first. Release it with: git push origin main:live
+# The Deployments page shows which commit runs at the app address.
 
 on:
   push:
-    branches: [main]
+    branches: [live]
   workflow_dispatch:
 
 permissions:

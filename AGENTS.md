@@ -25,6 +25,10 @@ This is a private cycle tracker as a PWA. All data stays on the device. The app 
 - Touch targets are at least 44 px. Visible focus rings come from app.css.
 - Respect prefers-reduced-motion. Use motion only to answer a user action.
 
+## Release
+
+New work goes to main and to the test version with `pnpm run deploy:test`. Release the app with `git push origin main:live` only after the user agrees. GitHub Pages then publishes app.ovavis.com.
+
 ## Checks
 
 Run `pnpm check`, `pnpm test` and `pnpm build`. All must pass.

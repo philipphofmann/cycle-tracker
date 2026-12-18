@@ -220,7 +220,7 @@ Run `pnpm check`, `pnpm test` and `pnpm build` before you push. [AGENTS.md](AGEN
 
 ## Deploy
 
-The app runs at https://app.ovavis.com on GitHub Pages. Every push to main runs the checks, builds the app and publishes it, so the [Deployments page](https://github.com/philipphofmann/ovavis/deployments) shows which commit runs at the app address. The website runs at https://ovavis.com on Cloudflare Workers. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#deploy) has the steps for the app, the test version and the website.
+The app runs at https://app.ovavis.com on GitHub Pages. Every push to the branch `live` runs the checks, builds the app and publishes it, so the [Deployments page](https://github.com/philipphofmann/ovavis/deployments) shows which commit runs at the app address. The website runs at https://ovavis.com on Cloudflare Workers. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#deploy) has the steps for the app, the test version and the website.
 
 ## FAQ
 

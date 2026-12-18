@@ -61,7 +61,7 @@ Save each shot as PNG and as WebP with `cwebp -q 84`. Keep each WebP under 250 K
 
 ## Deploy
 
-The app runs at https://app.ovavis.com on GitHub Pages. The workflow `.github/workflows/pages.yml` runs the checks, builds the app and publishes it on every push to main. Anyone can open the Actions tab or the Deployments page on GitHub and see which commit runs at the app address.
+The app runs at https://app.ovavis.com on GitHub Pages. The workflow `.github/workflows/pages.yml` runs the checks, builds the app and publishes it on every push to the branch `live`. New work goes to main and to the test version first. Release it with `git push origin main:live`. Anyone can open the Actions tab or the Deployments page on GitHub and see which commit runs at the app address.
 
 The website runs at https://ovavis.com on Cloudflare Workers.
 
