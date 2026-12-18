@@ -17,7 +17,7 @@
   import { t, i18n } from "./lib/i18n/index.svelte";
 
   const q = new URLSearchParams(location.search);
-  const testHost = location.hostname.endsWith(".github.io");
+  const testHost = location.hostname.startsWith("test.");
   app.tab = (q.get("view") as Tab) ?? "today";
 
   onMount(async () => {
@@ -69,7 +69,7 @@
 
 {#if testHost}
   <!-- The github.io address shares its origin with other sites. Real data starts on the own domain. -->
-  <div class="test-badge" role="note">{t("Test version. Real data moves to the app's own address later.")}</div>
+  <div class="test-badge" role="note">{t("Test version. Real data goes in app.ovavis.com.")}</div>
 {/if}
 
 {#if app.status === "loading"}

@@ -2,7 +2,7 @@
 export const core: Record<string, string> = {
   "A new version is ready.": "Eine neue Version ist bereit.",
   "Update now": "Jetzt aktualisieren",
-  "Test version. Real data moves to the app's own address later.": "Testversion. Echte Daten ziehen später auf die eigene Adresse der App um.",
+  "Test version. Real data goes in app.ovavis.com.": "Testversion. Echte Daten in app.ovavis.com.",
   "Spotting flow": "Schmierblutung",
   "Light flow": "Leichte Blutung",
   "Medium flow": "Mittlere Blutung",
