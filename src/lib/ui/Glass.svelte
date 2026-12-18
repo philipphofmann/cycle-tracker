@@ -22,7 +22,6 @@
       inset 0 1px 0 rgba(255,255,255,0.28),
       inset 0 -1px 0 rgba(255,255,255,0.06),
       var(--glass-shadow);
-    isolation: isolate;
   }
   /* Only strong surfaces blur what lies behind them: the tab bar, sheets and sticky bars.
      Cards in the page sit on a still, already soft background, where blur changes nothing

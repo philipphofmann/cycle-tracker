@@ -30,7 +30,14 @@ class AppState {
 
   markLogged(): void {
     this.lastLogged = Date.now();
+    // The phone holds the only copy. Ask once per session that the browser never clears it.
+    // Chrome decides silently. Firefox asks the user, so the request waits for a user action.
+    if (!this.persistAsked) {
+      this.persistAsked = true;
+      navigator.storage?.persist?.().catch(() => {});
+    }
   }
+  private persistAsked = false;
 
   /** Opens the You tab and scrolls to an element id there. */
   async openYou(anchor?: string): Promise<void> {

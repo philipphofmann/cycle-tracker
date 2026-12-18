@@ -27,7 +27,10 @@
 .s-ok { margin: 0; font-size: 14px; color: var(--mint); font-weight: 560; }
 
 /* Grouped rows. A details element inside Glass with pad 0. */
-.s-group { display: grid; overflow: hidden; border-radius: inherit; }
+/* Rounded corners come from the first and last row. A clip with overflow hidden costs a mask layer on phones while scrolling. */
+.s-group { display: grid; border-radius: inherit; }
+.s-group > .s-fold:first-child > summary { border-radius: var(--r) var(--r) 0 0; }
+.s-group > .s-fold:last-child:not([open]) > summary { border-radius: 0 0 var(--r) var(--r); }
 .s-fold { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .s-fold:first-child { border-top: 0; }
 .s-fold > summary {

@@ -99,7 +99,9 @@
 
 <style>
   .ns { gap: 12px; }
-  .ns-fold { border-radius: var(--r-m); overflow: hidden; }
+  .ns-fold { border-radius: var(--r-m); }
+  .ns-fold > summary { border-radius: var(--r-m); }
+  .ns-fold[open] > summary { border-radius: var(--r-m) var(--r-m) 0 0; }
   .ns-status { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
   .ns-row { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>
