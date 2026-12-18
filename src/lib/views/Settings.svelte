@@ -6,7 +6,8 @@
   import type { Mode } from "../core/model";
   import { parseForeign } from "../import/index";
   import { readFileText, saveFile } from "../io/files";
-  import { APP_VERSION } from "../settings/env";
+  import { APP_VERSION, TEST_HOST } from "../settings/env";
+  import { demoEntries } from "../demo";
   import Glass from "../ui/Glass.svelte";
   import Stepper from "../settings/Stepper.svelte";
   import InstallHint from "../settings/InstallHint.svelte";
@@ -32,6 +33,7 @@
   const keyAvailable = app.passkeyAvailable;
   let persistMsg = $state("");
   let wipeOpen = $state(false);
+  let testMsg = $state("");
   let wipeText = $state("");
   let wiping = $state(false);
 
@@ -362,6 +364,10 @@
         <p class="name"><span class="display">{APP_NAME}</span> <span class="s-hint">Version {APP_VERSION}, build {typeof __BUILD__ === "string" ? __BUILD__ : "dev"}</span></p>
         <p class="s-hint">This app makes no network requests. Your data stays on this device.</p>
         <p class="s-hint">Predictions are estimates. They are not birth control.</p>
+        {#if TEST_HOST}
+          <button class="s-btn block" onclick={async () => { await app.addTestData(demoEntries()); testMsg = "Test data added. Days you logged yourself stay."; }}>Add test data</button>
+          {#if testMsg}<p class="s-ok" role="status">{testMsg}</p>{/if}
+        {/if}
       </div>
     </Glass>
   </section>

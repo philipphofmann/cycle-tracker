@@ -15,3 +15,6 @@ export function isStandalone(): boolean {
 export function needsHomeScreenHint(): boolean {
   return isIOS() && !isStandalone();
 }
+
+/** The github.io address is the test version. It shares its origin with other sites, so it holds test data only. */
+export const TEST_HOST = location.hostname.endsWith(".github.io") || location.hostname === "localhost";

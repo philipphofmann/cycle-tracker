@@ -77,6 +77,14 @@ class AppState {
     this.status = "unlocked";
   }
 
+  /** Test version only. Adds the demo days to this database. Existing days with the same date stay. */
+  async addTestData(entries: DayEntry[]): Promise<void> {
+    if (this.status !== "unlocked") await this.create();
+    const fresh = entries.filter((e) => !this.days[e.date]);
+    await this.vault!.putMany(fresh.map((e) => ["day:" + e.date, e]));
+    await this.load();
+  }
+
   async unlock(passphrase: string): Promise<void> {
     await this.vault!.unlock(passphrase);
     await this.load();

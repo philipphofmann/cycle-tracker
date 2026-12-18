@@ -5,6 +5,8 @@
   import Glass from "../ui/Glass.svelte";
   import InstallHint from "../settings/InstallHint.svelte";
   import "../settings/form.css";
+  import { TEST_HOST } from "../settings/env";
+  import { demoEntries } from "../demo";
 
   const MIN_PASS = 8;
   const t = today();
@@ -26,6 +28,12 @@
       if (pass !== pass2) return void (error = "The two passphrases differ.");
     }
     step += 1;
+  }
+
+  async function startWithTestData() {
+    busy = true;
+    try { await app.addTestData(demoEntries()); }
+    catch { error = "The app could not add the test data. Try again."; busy = false; }
   }
 
   async function finish() {
@@ -114,6 +122,7 @@
     {:else}
       <button class="s-btn primary block" disabled={busy} onclick={finish}>{busy ? "Preparing" : "Start tracking"}</button>
     {/if}
+    {#if step === 0 && TEST_HOST}<button class="s-btn block" disabled={busy} onclick={startWithTestData}>Start with test data</button>{/if}
     {#if step > 0}<button class="s-btn quiet block" disabled={busy} onclick={() => { error = ""; step -= 1; }}>Back</button>{/if}
   </footer>
 </div>
