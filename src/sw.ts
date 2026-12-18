@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
 // Service worker. It precaches the app, serves it offline and shows local reminders.
 // It talks only to this origin. The reminder plan comes from IndexedDB "cycle-notify".
-import { dueItems } from "./lib/notify/plan";
-import { markShown, readPlan, readShown } from "./lib/notify/db";
+import { dueItems, localTime } from "./lib/notify/plan";
+import { itemKey, markShown, readPlan, readShown } from "./lib/notify/db";
 import { today } from "./lib/core/dates";
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: { url: string; revision: string | null }[] };
@@ -71,14 +71,14 @@ function hash(s: string): string {
 // Reminders. Chrome on Android fires periodicsync about once a day for an installed app.
 async function showDue(): Promise<void> {
   const [plan, shown] = await Promise.all([readPlan(), readShown()]);
-  for (const item of dueItems(plan, shown, today())) {
+  for (const item of dueItems(plan, shown, today(), localTime())) {
     await self.registration.showNotification(item.title, {
       body: item.body,
-      tag: "reminder-" + item.date,
+      tag: "reminder-" + itemKey(item),
       icon: "icons/icon-192.png",
       badge: "icons/icon-192.png",
     });
-    await markShown(item.date);
+    await markShown(itemKey(item));
   }
 }
 

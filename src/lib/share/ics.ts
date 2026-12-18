@@ -2,8 +2,9 @@
 // so a new import replaces the events of an earlier import.
 
 import { t } from "../i18n/index.svelte";
-import { addDays, type ISODate } from "../core/dates";
+import { addDays, weekdayMon, type ISODate } from "../core/dates";
 import type { PredictedCycle } from "../core/cycles";
+import { isDaily, type CustomReminder } from "../notify/custom";
 
 export interface CalendarOptions {
   /** Number of predicted periods to export, 1 to 12. */
@@ -98,11 +99,54 @@ export function alarmTrigger(leadDays: number, alarmTime: string): string {
   return out;
 }
 
-/** Builds the calendar text with CRLF line endings. */
-export function buildICS(preds: PredictedCycle[], options?: Partial<CalendarOptions>, now: Date = new Date()): string {
+const BYDAY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+
+/**
+ * Repeating events for custom reminders. Each one starts on its first matching day on or after "from".
+ * The time is floating, so the calendar uses the local time zone. The alarm rings at the start.
+ * The title is the text the user wrote.
+ */
+function customEvents(lines: string[], list: CustomReminder[], from: ISODate, dtstamp: string): void {
+  for (const r of list) {
+    if (!r.on) continue;
+    let start = from;
+    for (let n = 0; n < 7 && !r.days.includes(weekdayMon(start)); n++) start = addDays(start, 1);
+    const title = escapeText(r.title);
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:custom-${r.id}@cycle.local`,
+      `DTSTAMP:${dtstamp}`,
+      `DTSTART:${compact(start)}T${r.time.replace(":", "")}00`,
+      "DURATION:PT15M",
+      `RRULE:FREQ=${isDaily(r) ? "DAILY" : "WEEKLY;BYDAY=" + r.days.map((d) => BYDAY[d]).join(",")}`,
+      `SUMMARY:${title}`,
+      "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${title}`,
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+}
+
+const HEAD = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cycle//Reminders//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+const toText = (lines: string[]) => lines.map(foldLine).join("\r\n") + "\r\n";
+
+/** A calendar with only the custom reminders. They repeat with no end date. */
+export function buildCustomICS(list: CustomReminder[], from: ISODate, now: Date = new Date()): string {
+  const lines = [...HEAD];
+  customEvents(lines, list, from, stamp(now));
+  lines.push("END:VCALENDAR");
+  return toText(lines);
+}
+
+/** Builds the calendar text with CRLF line endings. Custom reminders are added when given. */
+export function buildICS(preds: PredictedCycle[], options?: Partial<CalendarOptions>, now: Date = new Date(), custom: { list: CustomReminder[]; from: ISODate } | null = null): string {
   const o = normalizeOptions(options);
   const title = escapeText(o.title || t(DEFAULT_TITLE));
-  const lines: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cycle//Reminders//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const lines: string[] = [...HEAD];
   const dtstamp = stamp(now);
   const trigger = alarmTrigger(o.leadDays, o.alarmTime);
 
@@ -128,6 +172,7 @@ export function buildICS(preds: PredictedCycle[], options?: Partial<CalendarOpti
     event("period", p.start, p.start);
     if (o.fertile) event("fertile", p.fertileStart, p.fertileEnd);
   }
+  if (custom) customEvents(lines, custom.list, custom.from, dtstamp);
   lines.push("END:VCALENDAR");
-  return lines.map(foldLine).join("\r\n") + "\r\n";
+  return toText(lines);
 }

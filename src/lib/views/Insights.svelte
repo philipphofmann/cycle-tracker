@@ -6,6 +6,7 @@
   import SymptomPatterns from "../patterns/SymptomPatterns.svelte";
   import PhaseTrends from "../trends/PhaseTrends.svelte";
   import FlowChart from "../insights/FlowChart.svelte";
+  import EverythingTracked from "../overview/EverythingTracked.svelte";
   import { PHASE_COLOR } from "../ui/phase";
   import { t, fmtDay } from "../i18n/index.svelte";
   import { tagLabel } from "../core/tags";
@@ -28,7 +29,11 @@
   /* Cycle history */
   const HIST_MAX = 12;
   const hist = $derived(app.cycles.slice(-HIST_MAX).reverse());
-  const RW = 360, ROW = 44, LEFT = 52, RIGHT = 34, TOP = 18;
+  const RW = 360, LEFT = 52, RIGHT = 34, TOP = 18, MIN_ROW_PX = 44;
+  /* Rows are at least 44 px tall on screen. The viewBox scales with the card width. */
+  let svgW = $state(0);
+  const ROW = $derived(svgW > 0 ? Math.max(40, Math.ceil((MIN_ROW_PX * RW) / svgW)) : 46);
+  const rowPx = $derived(svgW > 0 ? (ROW * svgW) / RW : ROW);
   const histMax = $derived(Math.max(NORMAL_MAX + 3, ...hist.map((c) => c.length)));
   const hx = $derived(scale(0, histMax, LEFT, RW - RIGHT));
   const histH = $derived(TOP - 8 + hist.length * ROW + 4);
@@ -184,14 +189,14 @@
     <Glass pad="14px 10px 10px">
       <div class="chart">
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <svg bind:this={svgEl} class="histsvg" viewBox="0 0 {RW} {histH}" role="img" onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey} aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
+      <svg bind:this={svgEl} bind:clientWidth={svgW} class="histsvg" viewBox="0 0 {RW} {histH}" role="img" onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey} aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
         <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(255,255,255,0.05)" />
         <text x={hx(NORMAL_MIN)} y="9" class="tick" text-anchor="middle">{NORMAL_MIN}</text>
         <text x={hx(NORMAL_MAX)} y="9" class="tick" text-anchor="middle">{NORMAL_MAX}</text>
         {#each hist as c, i}
           {@const y = TOP - 8 + i * ROW}
           {@const flag = isOutsideNormal(c.length)}
-          {@const by = y + 12}
+          {@const by = y + (ROW - 20) / 2}
           {@const out = isOut(c.start)}
           <g class="hrow" class:out class:open={openCycle === c.start} role="button" tabindex="0" aria-expanded={openCycle === c.start}
             aria-label={out
@@ -213,7 +218,7 @@
         {/each}
       </svg>
       {#if scrubbed && openInfo}
-        <div class="readout" style="top: {(readTop / histH) * 100}%" aria-hidden="true">
+        <div class="readout" style="top: {(readTop / histH) * 100}%; --half: {rowPx / 2}px" aria-hidden="true">
           <Glass strong pad="6px 10px" radius="12px">
             <span class="r1">{t("Started {date}", { date: fmtDay(openInfo.start, { month: "short", day: "numeric", year: "numeric" }) })}</span>
             <span class="r2">{t("{len} days, {pl} period days", { len: openInfo.length, pl: openInfo.periodLength })}</span>
@@ -295,6 +300,8 @@
   </section>
 {/if}
 
+<EverythingTracked />
+
 <style>
   header { margin: 6px 4px 18px; }
   h1 { margin: 0; font-size: 38px; font-weight: 500; line-height: 1.05; }
@@ -337,7 +344,7 @@
   .notes { margin-top: 24px; }
   .chart { position: relative; }
   .histsvg { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .readout { position: absolute; right: 4px; transform: translateY(calc(-50% + 21px)); pointer-events: none; z-index: 2; }
+  .readout { position: absolute; right: 4px; transform: translateY(calc(-50% + var(--half, 21px))); pointer-events: none; z-index: 2; }
   .readout :global(.glass) { display: grid; gap: 1px; }
   .r1 { font-size: 12.5px; font-weight: 650; }
   .r2 { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }

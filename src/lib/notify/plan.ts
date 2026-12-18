@@ -2,6 +2,8 @@
 import { addDays, diffDays, today as localToday, type ISODate } from "../core/dates";
 import { clearAll, readPlan, readShown, writePlan, type PlanItem } from "./db";
 import { EXTRA_KEY, parseConfig, reminderDates } from "../contraception/contraception";
+import { CUSTOM_KEY, customPlanItems, parseReminders } from "./custom";
+import { itemKey } from "./db";
 
 export type { PlanItem } from "./db";
 
@@ -46,9 +48,16 @@ export function buildPlan(
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Plan items that are due today or up to MAX_LATE_DAYS late and not shown yet. */
-export function dueItems(plan: PlanItem[], shown: Set<ISODate>, now: ISODate): PlanItem[] {
-  return plan.filter((i) => !shown.has(i.date) && i.date <= now && diffDays(i.date, now) <= MAX_LATE_DAYS);
+/**
+ * Plan items that are due and not shown yet. A period or birth control item is due today or up to MAX_LATE_DAYS late.
+ * A custom reminder is due on its day once nowTime ("HH:MM") has passed its time. It is never late.
+ */
+export function dueItems(plan: PlanItem[], shown: Set<string>, now: ISODate, nowTime = "23:59"): PlanItem[] {
+  return plan.filter((i) => {
+    if (shown.has(itemKey(i))) return false;
+    if (i.id) return i.date === now && (i.time ?? "00:00") <= nowTime;
+    return i.date <= now && diffDays(i.date, now) <= MAX_LATE_DAYS;
+  });
 }
 
 /** Rewrites the stored plan from app state. Call it after data or settings change. */
@@ -60,9 +69,16 @@ export async function syncPlan(source: Source, now: ISODate = localToday()): Pro
   for (const date of reminderDates(parseConfig(source.extras?.[EXTRA_KEY]), now)) {
     if (!taken.has(date)) { taken.add(date); plan.push({ date, title: text.title, body: text.body }); }
   }
-  plan.sort((a, b) => a.date.localeCompare(b.date));
+  // Custom reminders keep the user's own title and may share a date.
+  plan.push(...customPlanItems(parseReminders(source.extras?.[CUSTOM_KEY]), now));
+  plan.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
   await writePlan(plan, addDays(now, -30));
   return plan;
+}
+
+/** The local time as "HH:MM". */
+export function localTime(now: Date = new Date()): string {
+  return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 }
 
 /** Removes the stored plan, for example when the user turns reminders off. */

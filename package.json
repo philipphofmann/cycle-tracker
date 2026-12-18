@@ -26,7 +26,8 @@
     "workbox-window": "^7.4.1"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1"
+    "@fontsource-variable/geist": "^5.3.1",
+    "@zip.js/zip.js": "^2.27.0"
   },
   "license": "GPL-3.0-or-later"
 }

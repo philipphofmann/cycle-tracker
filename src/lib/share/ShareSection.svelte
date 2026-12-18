@@ -5,6 +5,7 @@
   import Glass from "../ui/Glass.svelte";
   import { t } from "../i18n/index.svelte";
   import Stepper from "../settings/Stepper.svelte";
+  import { CUSTOM_KEY, parseReminders } from "../notify/custom";
   import { buildICS, normalizeOptions, DEFAULT_TITLE, type CalendarOptions } from "./ics";
   import { renderShareCard } from "./ShareCard";
   import { sharePng } from "./sharePng";
@@ -28,8 +29,9 @@
       opts = o;
       await persist();
       const preds = app.predictions;
-      if (preds.length === 0) return void (msg = { ok: false, text: t("Log a period first. Then the app can predict the next ones.") });
-      const r = await saveFile(`${slug}-reminders.ics`, buildICS(preds, o), "text/calendar");
+      const custom = parseReminders(app.extra(CUSTOM_KEY));
+      if (preds.length === 0 && custom.length === 0) return void (msg = { ok: false, text: t("Log a period first. Then the app can predict the next ones.") });
+      const r = await saveFile(`${slug}-reminders.ics`, buildICS(preds, o, new Date(), custom.length ? { list: custom, from: app.today } : null), "text/calendar");
       if (r !== "cancelled") msg = { ok: true, text: r === "shared" ? t("Reminders shared.") : t("Reminders saved. Open the file to add them to your calendar.") };
     } catch { msg = { ok: false, text: t("The app could not create the reminders.") }; }
     finally { busy = false; }

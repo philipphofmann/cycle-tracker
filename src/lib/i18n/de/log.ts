@@ -128,5 +128,22 @@ export const log: Record<string, string> = {
   "Cold": "Erkältung",
   "Allergy": "Allergie",
   "Fever": "Fieber",
-  "Injury": "Verletzung"
+  "Injury": "Verletzung",
+  "Sleep duration": "Schlafdauer",
+  "Supplements": "Nahrungsergänzung",
+  "Vulva and vagina": "Vulva und Vagina",
+  "Urine": "Urin",
+  "Under 6 hours": "Unter 6 Stunden",
+  "6 to 8 hours": "6 bis 8 Stunden",
+  "Over 8 hours": "Über 8 Stunden",
+  "Iron": "Eisen",
+  "Vitamin D": "Vitamin D",
+  "Magnesium": "Magnesium",
+  "Folic acid": "Folsäure",
+  "Omega 3": "Omega 3",
+  "Itching": "Juckreiz",
+  "Burning": "Brennen",
+  "Unusual odor": "Auffälliger Geruch",
+  "Frequent": "Häufig",
+  "Urgent": "Starker Harndrang"
 };

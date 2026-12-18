@@ -61,3 +61,20 @@ button { font: inherit; color: inherit; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+
+/* Background choices. Each one sets three glow colors and their strength.
+   The same variables paint the swatches in You (data-bg-preview). Aurora keeps the original look. */
+[data-bg-preview="aurora"] { --g1: var(--mint); --o1: 75%; --g2: var(--bloom); --o2: 45%; --g3: var(--iris); --o3: 50%; }
+[data-bg="rose"], [data-bg-preview="rose"] { --bb1: color-mix(in srgb, var(--bloom) 17%, black); --bb2: color-mix(in srgb, var(--bloom) 14%, black); --g1: var(--bloom); --o1: 50%; --g2: var(--apricot); --o2: 15%; --g3: var(--bloom); --o3: 45%; }
+[data-bg="mint"], [data-bg-preview="mint"] { --bb1: color-mix(in srgb, var(--mint) 19%, black); --bb2: color-mix(in srgb, var(--mint) 16%, black); --g1: var(--mint); --o1: 15%; --g2: var(--mint); --o2: 10%; --g3: var(--mint); --o3: 15%; }
+[data-bg="iris"], [data-bg-preview="iris"] { --bb1: color-mix(in srgb, var(--iris) 23%, black); --bb2: color-mix(in srgb, var(--iris) 20%, black); --g1: var(--iris); --o1: 40%; --g2: var(--iris); --o2: 15%; --g3: var(--iris); --o3: 30%; }
+[data-bg="dusk"], [data-bg-preview="dusk"] { --bb1: color-mix(in srgb, var(--apricot) 18%, black); --bb2: color-mix(in srgb, var(--apricot) 15%, black); --g1: var(--apricot); --o1: 25%; --g2: var(--bloom); --o2: 20%; --g3: var(--apricot); --o3: 20%; }
+[data-bg="night"], [data-bg-preview="night"] { --bb1: color-mix(in srgb, var(--ink-2) 65%, black); --bb2: color-mix(in srgb, var(--ink) 65%, black); --g1: var(--iris); --o1: 16%; --g2: var(--bloom); --o2: 9%; --g3: var(--iris); --o3: 11%; }
+html[data-bg]:not([data-bg="aurora"]) .aurora { background: radial-gradient(120% 80% at 50% 0%, var(--bb1), var(--bb2) 70%); }
+html[data-bg]:not([data-bg="aurora"]) body { background: var(--bb2); }
+html[data-bg]:not([data-bg="aurora"]) .aurora span { opacity: 1; }
+html[data-bg]:not([data-bg="aurora"]) .aurora .f1 { background: radial-gradient(circle, color-mix(in srgb, var(--g1) calc(var(--o1) * 1), transparent) 0%, color-mix(in srgb, var(--g1) calc(var(--o1) * 0.9), transparent) 10%, color-mix(in srgb, var(--g1) calc(var(--o1) * 0.7), transparent) 20%, color-mix(in srgb, var(--g1) calc(var(--o1) * 0.45), transparent) 32%, color-mix(in srgb, var(--g1) calc(var(--o1) * 0.2), transparent) 46%, color-mix(in srgb, var(--g1) calc(var(--o1) * 0), transparent) 65%); }
+html[data-bg]:not([data-bg="aurora"]) .aurora .f2 { background: radial-gradient(circle, color-mix(in srgb, var(--g2) calc(var(--o2) * 1), transparent) 0%, color-mix(in srgb, var(--g2) calc(var(--o2) * 0.9), transparent) 10%, color-mix(in srgb, var(--g2) calc(var(--o2) * 0.7), transparent) 20%, color-mix(in srgb, var(--g2) calc(var(--o2) * 0.45), transparent) 32%, color-mix(in srgb, var(--g2) calc(var(--o2) * 0.2), transparent) 46%, color-mix(in srgb, var(--g2) calc(var(--o2) * 0), transparent) 65%); }
+html[data-bg]:not([data-bg="aurora"]) .aurora .f3 { background: radial-gradient(circle, color-mix(in srgb, var(--g3) calc(var(--o3) * 1), transparent) 0%, color-mix(in srgb, var(--g3) calc(var(--o3) * 0.9), transparent) 10%, color-mix(in srgb, var(--g3) calc(var(--o3) * 0.7), transparent) 20%, color-mix(in srgb, var(--g3) calc(var(--o3) * 0.45), transparent) 32%, color-mix(in srgb, var(--g3) calc(var(--o3) * 0.2), transparent) 46%, color-mix(in srgb, var(--g3) calc(var(--o3) * 0), transparent) 65%); }
+/* Soft dark scrim behind the ring center, so its text keeps AA contrast on the brighter glows. */
+html[data-bg]:not([data-bg="aurora"]) .aurora::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 150px, rgba(8, 3, 14, 0.8), rgba(8, 3, 14, 0.4) 90px, transparent 175px); }

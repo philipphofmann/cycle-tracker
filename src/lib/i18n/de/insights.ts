@@ -237,6 +237,17 @@ export const insights: Record<string, string> = {
   "Created from self-tracked data. Cycle lengths come from logged bleeding days. It does not replace a medical assessment.":
     "Erstellt aus selbst erfassten Daten. Die Zykluslängen ergeben sich aus den eingetragenen Blutungstagen. Der Bericht ersetzt keine ärztliche Beurteilung.",
 
+  // Everything you track
+  "Everything you track": "Alles, was du erfasst",
+  "Other": "Sonstiges",
+  "Tags you log on at least {n} days in your last {cycles} cycles show up here.": "Hier erscheint alles, was du in deinen letzten {cycles} Zyklen an mindestens {n} Tagen einträgst.",
+  "Mostly during your period": "Meist während deiner Periode",
+  "Mostly in the follicular phase": "Meist in der Follikelphase",
+  "Mostly in the fertile window": "Meist im fruchtbaren Fenster",
+  "Mostly around ovulation": "Meist um den Eisprung",
+  "Mostly in the luteal phase": "Meist in der Lutealphase",
+  "Mostly when your period is late": "Meist bei verspäteter Periode",
+
   // Flow chart
   "Flow and pain": "Blutung und Schmerz",
   "Pain {level}": "Schmerz {level}",

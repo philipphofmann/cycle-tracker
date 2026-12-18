@@ -1,17 +1,26 @@
 // Small IndexedDB database "cycle-notify". It holds the reminder plan and the dates already shown.
-// The service worker and the page both use it. It holds no cycle details, only dates and neutral text.
+// The service worker and the page both use it. It holds no cycle details. Period and birth control items use neutral text. Custom reminders use the title the user wrote.
 
 export type ISODate = string;
-export interface PlanItem { date: ISODate; title: string; body: string }
+/**
+ * One notification. Items from custom reminders also have an id and a time "HH:MM".
+ * Birth control and period items have neither. They are due all day.
+ */
+export interface PlanItem { date: ISODate; title: string; body: string; id?: string; time?: string }
+
+/** The key of an item in the plan and in the shown marks. One item per date, or per date and reminder. */
+export function itemKey(i: { date: ISODate; id?: string }): string { return i.id ? i.date + "#" + i.id : i.date; }
 
 const DB = "cycle-notify";
 
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
+    const r = indexedDB.open(DB, 2);
     r.onupgradeneeded = () => {
-      r.result.createObjectStore("plan", { keyPath: "date" });
-      r.result.createObjectStore("shown");
+      // Version 2 keys the plan by "key" so one date can hold several items. The page rewrites the plan on start.
+      if (r.result.objectStoreNames.contains("plan")) r.result.deleteObjectStore("plan");
+      r.result.createObjectStore("plan", { keyPath: "key" });
+      if (!r.result.objectStoreNames.contains("shown")) r.result.createObjectStore("shown");
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -32,8 +41,10 @@ function req<T>(r: IDBRequest<T>): Promise<T> {
 export async function readPlan(): Promise<PlanItem[]> {
   const db = await open();
   try {
-    const items = await req<PlanItem[]>(db.transaction("plan").objectStore("plan").getAll());
-    return items.sort((a, b) => a.date.localeCompare(b.date));
+    const items = await req<(PlanItem & { key?: string })[]>(db.transaction("plan").objectStore("plan").getAll());
+    return items
+      .map(({ key: _k, ...i }) => i)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
   } finally { db.close(); }
 }
 
@@ -43,7 +54,7 @@ export async function writePlan(items: PlanItem[], keepFrom: ISODate): Promise<v
   try {
     const tx = db.transaction(["plan", "shown"], "readwrite");
     tx.objectStore("plan").clear();
-    for (const i of items) tx.objectStore("plan").put({ date: i.date, title: i.title, body: i.body });
+    for (const i of items) tx.objectStore("plan").put({ key: itemKey(i), ...i });
     const shown = tx.objectStore("shown");
     const keys = await req(shown.getAllKeys());
     for (const k of keys) if (String(k) < keepFrom) shown.delete(k);

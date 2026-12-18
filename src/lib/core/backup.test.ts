@@ -45,7 +45,7 @@ describe("tags", () => {
     const ids = CATEGORIES.flatMap((c) => c.tags.map((t) => t.id));
     expect(ids).toContain("body.acne");
     expect(new Set(ids).size).toBe(ids.length);
-    expect(hiddenCategoryIds(undefined).sort()).toEqual(["ailment", "mind", "products", "skin"]);
+    expect(hiddenCategoryIds(undefined).sort()).toEqual(["ailment", "mind", "products", "skin", "sleephours", "supplements", "urine", "vulva"]);
     expect(hiddenCategoryIds([])).toEqual([]);
   });
 });

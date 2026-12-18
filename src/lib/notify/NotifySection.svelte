@@ -6,6 +6,7 @@
   import Glass from "../ui/Glass.svelte";
   import { t } from "../i18n/index.svelte";
   import { DEFAULT_TITLE, DEFAULT_BODY } from "./plan";
+  import CustomReminders from "./CustomReminders.svelte";
   import "../settings/form.css";
 
   type Perm = NotificationPermission | "unsupported";
@@ -95,6 +96,7 @@
       <button class="s-btn" onclick={test} disabled={perm !== "granted"}>{t("Send test notification")}</button>
     </div>
     {#if msg}<p class={msg.ok ? "s-ok" : "s-err"} role="status">{msg.text}</p>{/if}
+    <CustomReminders />
   </div>
   </details>
 </Glass>

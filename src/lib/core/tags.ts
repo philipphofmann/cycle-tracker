@@ -37,6 +37,10 @@ export const CATEGORIES: Category[] = [
   ] },
   { id: "mind", label: "Mind", optional: true, tags: mk("mind", { focused: "Focused", distracted: "Distracted", stressed: "Stressed out", motivated: "Motivated" }) },
   { id: "ailment", label: "Ailment", optional: true, tags: mk("ailment", { cold: "Cold", allergy: "Allergy", fever: "Fever", injury: "Injury" }) },
+  { id: "sleephours", label: "Sleep duration", optional: true, tags: mk("sleephours", { under6: "Under 6 hours", h6to8: "6 to 8 hours", over8: "Over 8 hours" }) },
+  { id: "supplements", label: "Supplements", optional: true, tags: mk("supplements", { iron: "Iron", vitamin_d: "Vitamin D", magnesium: "Magnesium", folic_acid: "Folic acid", omega3: "Omega 3" }) },
+  { id: "vulva", label: "Vulva and vagina", optional: true, tags: mk("vulva", { itching: "Itching", burning: "Burning", dryness: "Dryness", odor: "Unusual odor" }) },
+  { id: "urine", label: "Urine", optional: true, tags: mk("urine", { frequent: "Frequent", urgent: "Urgent", burning: "Burning" }) },
 ];
 
 /** Category ids hidden in the log sheet. Without a saved choice, the optional categories are hidden. */

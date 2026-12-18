@@ -4,6 +4,12 @@ import { mount } from "svelte";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App.svelte";
 import { app } from "./lib/state/app.svelte";
+import { applyBg, storedBg } from "./lib/ui/background";
+import { startBgSync } from "./lib/ui/background.svelte";
+
+// Apply the last background before mount so the page does not flash the default.
+applyBg(storedBg());
+startBgSync();
 
 mount(App, { target: document.getElementById("app")! });
 

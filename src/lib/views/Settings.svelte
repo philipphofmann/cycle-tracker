@@ -7,6 +7,7 @@
   import type { Mode } from "../core/model";
   import { parseForeign, ImportTooLargeError } from "../import/index";
   import { readFileText, saveFile } from "../io/files";
+  import { isZipFile, readClueZip, zipNeedsPassword, zipErrorText } from "../import/zip";
   import { APP_VERSION, TEST_HOST } from "../settings/env";
   import { demoEntries } from "../demo";
   import Glass from "../ui/Glass.svelte";
@@ -22,6 +23,7 @@
   import ReportSection from "../report/ReportSection.svelte";
   import NotifySection from "../notify/NotifySection.svelte";
   import TrackingSection from "../settings/TrackingSection.svelte";
+  import BackgroundPicker from "../settings/BackgroundPicker.svelte";
 
   const MIN_PASS = 8;
   const slug = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -131,6 +133,10 @@
   let importMode = $state<"merge" | "replace">("merge");
   let importMsg = $state<{ ok: boolean; text: string } | null>(null);
   let fileInput = $state<HTMLInputElement>();
+  /** A ZIP that waits for its password. */
+  let zipFile = $state<File | null>(null);
+  let zipPass = $state("");
+  let zipBusy = $state(false);
 
   const needsPass = $derived(!!fileText && !pending && backupNeedsPassphrase(fileText.text));
 
@@ -138,10 +144,31 @@
     const input = e.currentTarget as HTMLInputElement;
     const f = input.files?.[0];
     input.value = "";
-    pending = null; importMsg = null; importPass = "";
+    pending = null; importMsg = null; importPass = ""; zipFile = null; zipPass = ""; fileText = null;
     if (!f) return;
+    if (await isZipFile(f)) {
+      try {
+        if (await zipNeedsPassword(f)) { zipFile = f; return; }
+        fileText = { name: f.name, text: await readClueZip(f) };
+        await open();
+      } catch (err) { fileText = null; importMsg = { ok: false, text: err instanceof ImportTooLargeError ? t(err.message) : zipErrorText(err) }; }
+      return;
+    }
     fileText = { name: f.name, text: await readFileText(f) };
     if (!backupNeedsPassphrase(fileText.text)) await open();
+  }
+
+  async function openZip() {
+    if (!zipFile || zipBusy) return;
+    zipBusy = true; importMsg = null;
+    try {
+      fileText = { name: zipFile.name, text: await readClueZip(zipFile, zipPass) };
+      zipFile = null; zipPass = "";
+      await open();
+    } catch (err) {
+      importMsg = { ok: false, text: err instanceof ImportTooLargeError ? t(err.message) : zipErrorText(err) };
+      if (!(err as { reason?: string }).reason || (err as { reason?: string }).reason !== "password") zipFile = null;
+    } finally { zipBusy = false; }
   }
 
   function isOwnBackup(text: string): boolean {
@@ -176,7 +203,7 @@
       pending = null; fileText = null; importPass = "";
     } catch { importMsg = { ok: false, text: t("The import failed. Your data is unchanged.") }; }
   }
-  function cancelImport() { pending = null; fileText = null; importPass = ""; importMsg = null; }
+  function cancelImport() { zipFile = null; zipPass = ""; pending = null; fileText = null; importPass = ""; importMsg = null; }
 
   // Cycle
   const modes: { id: Mode; label: string }[] = [
@@ -256,14 +283,27 @@
             {#if exportMsg}<p class={exportMsg.ok ? "s-ok" : "s-err"} role="status">{exportMsg.text}</p>{/if}
           </div>
         </details>
-        <details class="s-fold" open={!!(fileText || pending || importMsg) || undefined}>
+        <details class="s-fold" open={!!(fileText || pending || importMsg || zipFile) || undefined}>
           <summary><span class="t">{t("Restore or import")}</span><span class="st">{t("From a file")}</span></summary>
           <div class="s-body">
             <input bind:this={fileInput} type="file" accept=".json,.csv,.txt,.zip,application/json,text/csv,text/plain" hidden onchange={pick} />
-            {#if !fileText && !pending}
+            {#if !fileText && !pending && !zipFile}
               <p class="s-hint">{t("Restore a backup from this app or import a file from another app.")}</p>
               <button class="s-btn block" onclick={() => fileInput?.click()}>{t("Choose file to import")}</button>
               <ImportGuide onimport={async (f) => { await app.importData({ days: f.data.days, customTags: f.data.customTags, settings: app.snapshot().settings }, "merge"); }} />
+            {/if}
+            {#if zipFile}
+              <p class="s-hint">{t("Password for {file}", { file: zipFile.name })}</p>
+              <form class="stack" onsubmit={(e) => { e.preventDefault(); openZip(); }}>
+                <label class="s-field"><span class="s-label">{t("ZIP password")}</span>
+                  <input class="s-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" bind:value={zipPass} /></label>
+                {#if importMsg}<p class={importMsg.ok ? "s-ok" : "s-err"} role="status">{importMsg.text}</p>{/if}
+                <p class="s-hint">{t("Clue shows this password in the app when you request the export. It is not in the email.")}</p>
+                <div class="btns">
+                  <button class="s-btn primary" type="submit" disabled={zipBusy || !zipPass}>{zipBusy ? t("Preparing") : t("Open ZIP and import")}</button>
+                  <button class="s-btn quiet" type="button" onclick={cancelImport}>{t("Cancel")}</button>
+                </div>
+              </form>
             {/if}
             {#if needsPass}
               <p class="s-hint">{t("{name} is encrypted. Enter its passphrase.", { name: fileText?.name ?? "" })}</p>
@@ -293,7 +333,7 @@
                 <button class="s-btn quiet" onclick={cancelImport}>{t("Cancel")}</button>
               </div>
             {/if}
-            {#if importMsg}<p class={importMsg.ok ? "s-ok" : "s-err"} role="status">{importMsg.text}</p>{/if}
+            {#if importMsg && !zipFile}<p class={importMsg.ok ? "s-ok" : "s-err"} role="status">{importMsg.text}</p>{/if}
           </div>
         </details>
       </div>
@@ -318,6 +358,10 @@
             <label class:on={ringStyle === m.id}><input type="radio" name="ring" value={m.id} checked={ringStyle === m.id} onchange={() => app.setExtra("ringStyle", m.id)} /><span>{t(m.label)}</span></label>
           {/each}
         </div>
+      </fieldset>
+      <fieldset class="modes ring">
+        <legend class="s-label">{t("Background")}</legend>
+        <BackgroundPicker />
       </fieldset>
       <fieldset class="modes ring">
         <legend class="s-label">{t("Language")}</legend>
