@@ -68,6 +68,9 @@ export const insights: Record<string, string> = {
   "Cycle days": "Zyklustage",
   "Shaded band is {min} to {max} days. Tap a cycle for options.": "Das Band zeigt {min} bis {max} Tage. Tippe auf einen Zyklus für Optionen.",
   "Leave out of predictions": "Aus Vorhersagen ausschließen",
+  "Shaded band is {min} to {max} days. Tap or drag across a cycle for options.": "Das Band zeigt {min} bis {max} Tage. Tippe oder wische über einen Zyklus für Optionen.",
+  "Started {date}": "Start am {date}",
+  "{len} days, {pl} period days": "{len} Tage, {pl} Periodentage",
   "Cycle from {date}, {len} days with {pl} period days. Use this after illness or travel.":
     "Zyklus ab {date}, {len} Tage mit {pl} Periodentagen. Nutze das nach einer Krankheit oder einer Reise.",
   "Temperature": "Temperatur",
@@ -229,6 +232,8 @@ export const insights: Record<string, string> = {
   "Basal body temperature chart": "Diagramm der Basaltemperatur",
   "{from} to {to}, {n} readings.": "{from} bis {to}, {n} Messwerte.",
   "Medication and supplements": "Medikamente und Supplements",
+  "{n} more": "{n} weitere",
+  "{n} days changed": "{n} Tage geändert",
   "Created from self-tracked data. Cycle lengths come from logged bleeding days. It does not replace a medical assessment.":
     "Erstellt aus selbst erfassten Daten. Die Zykluslängen ergeben sich aus den eingetragenen Blutungstagen. Der Bericht ersetzt keine ärztliche Beurteilung.",
 };

@@ -1,7 +1,9 @@
 <script lang="ts">
   import { app } from "../state/app.svelte";
   import { t, fmtDay } from "../i18n/index.svelte";
-  import { addDays, type ISODate } from "../core/dates";
+  import { addDays, diffDays, type ISODate } from "../core/dates";
+  import { daycardswipe } from "../gestures/daycardswipeAction";
+  import { canStepDay } from "../gestures/daycardswipe";
   import { tagLabel, isScaled } from "../core/tags";
   import CycleRing from "../ui/CycleRing.svelte";
   import Glass from "../ui/Glass.svelte";
@@ -51,6 +53,16 @@
     if (d === selected) app.editing = d;
     else select(d);
   }
+
+  // Day card swipe. It uses the ring limits, cycle day 1 to the cycle length.
+  const cycleDayNow = $derived(app.todayInfo.cycleDay ?? 0);
+  const cycleLen = $derived(Math.max(app.stats.cycleLength, cycleDayNow));
+  const selectedDay = $derived(cycleDayNow ? diffDays(addDays(app.today, 1 - cycleDayNow), selected) + 1 : 0);
+  const swipeOpts = $derived({
+    enabled: !pregnant && cycleDayNow > 0,
+    can: (d: 1 | -1) => canStepDay(d, selectedDay, cycleLen),
+    onstep: (d: 1 | -1) => select(addDays(selected, d)),
+  });
 
   // Symptoms that recur on this cycle day, for a future day. The forecast reads the day as today plus one.
   const likely = $derived.by(() => {
@@ -110,7 +122,9 @@
   </section>
 {/if}
 
+<div class="swipe" use:daycardswipe={swipeOpts}>
 <Glass class="daycard" pad="14px 16px">
+  <div class="slide" data-swipe-content>
   {#if future}
     {#if pregnant}
       <p class="empty">{longDate(selected)}</p>
@@ -148,7 +162,9 @@
     {/if}
     <button class="log" onclick={() => (app.editing = selected)}>{buttonText}</button>
   {/if}
+  </div>
 </Glass>
+</div>
 
 {#if banner}
   <button class="nudge" class:period={banner.kind === "period"} onclick={() => banner.kind === "backup" ? app.openYou("backup") : (app.editing = app.today)}><i></i>{banner.text}</button>
@@ -193,7 +209,9 @@
   .mark.on { background: var(--text-2); }
   .hero { margin: 0 0 12px; }
   .hero.preg { margin-top: 8px; }
-  :global(.daycard) { margin-bottom: 14px; display: grid; gap: 8px; }
+  .swipe { touch-action: pan-y; }
+  :global(.daycard) { margin-bottom: 14px; }
+  .slide { display: grid; gap: 8px; will-change: transform; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; min-height: 24px; }
   .ph { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
   .ph i { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }

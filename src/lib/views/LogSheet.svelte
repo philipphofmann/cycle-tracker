@@ -12,6 +12,7 @@
   import { t, fmtDay } from "../i18n/index.svelte";
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR } from "../ui/phase";
+  import { follow, lockAxis, stepFromSwipe, type Axis } from "../gestures/logswipe";
 
   let { date, onclose }: { date: string; onclose: () => void } = $props();
 
@@ -155,6 +156,87 @@
     scroller?.scrollTo({ top: 0 });
   }
 
+  // Horizontal swipe on the body moves to the previous or next day.
+  let swipeX = $state(0);
+  let swipeW = $state(360);
+  let swiping = $state(false);
+  let settling = $state(false);
+  let sId = -1, sx = 0, sy = 0, st = 0, sAxis: Axis = null, sStep = 0;
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function buzz() {
+    navigator.vibrate?.(8);
+  }
+  function swipeStart(e: PointerEvent) {
+    if (e.pointerType === "mouse" || settling || adding) return;
+    if (!e.isPrimary || sId !== -1) return;
+    if ((e.target as HTMLElement).closest("input, textarea")) return;
+    sId = e.pointerId;
+    swipeW = scroller.clientWidth || 360;
+    sx = e.clientX;
+    sy = e.clientY;
+    st = e.timeStamp;
+    sAxis = null;
+    sStep = 0;
+  }
+  function swipeMove(e: PointerEvent) {
+    if (e.pointerId !== sId) return;
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (!sAxis) {
+      sAxis = lockAxis(dx, dy);
+      if (sAxis === "x") {
+        swiping = true;
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      }
+    }
+    if (sAxis !== "x") return;
+    const w = scroller.clientWidth;
+    swipeX = follow(dx, w);
+    const step = stepFromSwipe(dx, w, 0);
+    if (step !== sStep) {
+      if (step !== 0) buzz();
+      sStep = step;
+    }
+  }
+  async function swipeEnd(e: PointerEvent, cancelled = false) {
+    if (e.pointerId !== sId) return;
+    sId = -1;
+    if (sAxis !== "x") return;
+    sAxis = null;
+    swiping = false;
+    const w = scroller.clientWidth;
+    const dx = e.clientX - sx;
+    const step = cancelled ? 0 : stepFromSwipe(dx, w, dx / Math.max(1, e.timeStamp - st));
+    if (step === 0) {
+      swipeX = 0;
+      return;
+    }
+    if (reduced()) {
+      swipeX = 0;
+      await go(step);
+      return;
+    }
+    settling = true;
+    swipeX = -step * w;
+    await new Promise((r) => setTimeout(r, 150));
+    await go(step);
+    settling = false;
+    swiping = true;
+    swipeX = step * w * 0.35;
+    await tick();
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    swiping = false;
+    swipeX = 0;
+  }
+  function swipeKey(e: KeyboardEvent) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+    if ((e.target as HTMLElement).closest?.("input, textarea")) return false;
+    e.preventDefault();
+    go(e.key === "ArrowRight" ? 1 : -1);
+    return true;
+  }
+
   // Custom tags
   let adding = $state<string | null>(null);
   let newLabel = $state("");
@@ -225,6 +307,7 @@
       else close();
       return;
     }
+    if (swipeKey(e)) return;
     if (e.key !== "Tab") return;
     const els = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
     if (!els.length) return;
@@ -324,7 +407,19 @@
         </div>
       </header>
 
-      <div class="scroll" bind:this={scroller}>
+      <div
+        class="scroll"
+        role="presentation"
+        class:swiping
+        class:settling
+        bind:this={scroller}
+        style:transform={swipeX ? "translateX(" + swipeX + "px)" : undefined}
+        style:opacity={swipeX ? Math.max(0.35, 1 - Math.abs(swipeX) / swipeW) : undefined}
+        onpointerdown={swipeStart}
+        onpointermove={swipeMove}
+        onpointerup={swipeEnd}
+        onpointercancel={(e) => swipeEnd(e, true)}
+      >
         <section aria-labelledby="flow-h">
           <h3 id="flow-h">{t("Flow")}</h3>
           <div class="flows" role="group" aria-labelledby="flow-h">
@@ -536,7 +631,11 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding: 4px 18px 0;
+    touch-action: pan-y;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
   }
+  .scroll.swiping { transition: none; }
+  .scroll.settling { transition: transform 0.15s ease-in, opacity 0.15s ease-in; }
   section { padding: 12px 0 6px; }
   h3 { margin: 0 0 10px; font-size: 0.9rem; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
   .end { height: 12px; }
@@ -688,6 +787,6 @@
     .chip { padding: 0 13px; font-size: 0.9rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .backdrop { transition-duration: 0.01ms !important; }
+    .sheet, .backdrop, .scroll { transition-duration: 0.01ms !important; }
   }
 </style>

@@ -9,6 +9,7 @@
   import { t, fmtDay } from "../i18n/index.svelte";
   import { tagLabel } from "../core/tags";
   import { diffDays, addDays } from "../core/dates";
+  import { lockAxis, rowFromY, stepRow } from "../gestures/insightsscrub";
   import type { Phase } from "../core/cycles";
   import {
     summarize, isOutsideNormal, periodsMissing, variationSentence, bbtSeries, scale,
@@ -33,6 +34,60 @@
 
   let openCycle = $state<string | null>(null);
   const openInfo = $derived(hist.find((c) => c.start === openCycle) ?? null);
+  /* Drag across the chart to scrub from cycle to cycle. Tap and keys still work. */
+  let scrubbed = $state(false);
+  let svgEl = $state<SVGSVGElement | null>(null);
+  let drag: { id: number; x: number; y: number; active: boolean; last: number; moved: boolean } | null = null;
+  const histIndex = () => hist.findIndex((c) => c.start === openCycle);
+  function pick(i: number, buzz = true) {
+    const c = hist[i];
+    if (!c || c.start === openCycle) return;
+    openCycle = c.start;
+    scrubbed = true;
+    if (buzz && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(8);
+  }
+  function svgY(e: PointerEvent) {
+    const r = svgEl!.getBoundingClientRect();
+    return ((e.clientY - r.top) / r.height) * histH;
+  }
+  function onDown(e: PointerEvent) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, last: -1, moved: false };
+  }
+  function onMove(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id || !svgEl) return;
+    if (!drag.active) {
+      const axis = lockAxis(e.clientX - drag.x, e.clientY - drag.y);
+      if (axis === null) return;
+      if (axis === "y" && e.pointerType !== "mouse") { drag = null; return; }
+      drag.active = true;
+      drag.moved = true;
+      try { svgEl.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+    const i = rowFromY(svgY(e), TOP - 8, ROW, hist.length);
+    if (i !== drag.last) { drag.last = i; pick(i); }
+  }
+  function onUp(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const moved = drag.moved;
+    drag = null;
+    if (moved) { suppressClick = true; setTimeout(() => (suppressClick = false), 0); }
+  }
+  let suppressClick = false;
+  function toggleRow(start: string) {
+    if (suppressClick) return;
+    scrubbed = false;
+    openCycle = openCycle === start ? null : start;
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const i = stepRow(histIndex(), e.key === "ArrowDown" ? 1 : -1, hist.length);
+    pick(i, false);
+    scrubbed = true;
+    svgEl?.querySelectorAll<SVGGElement>(".hrow")[i]?.focus();
+  }
+  const readTop = $derived(Math.max(0, histIndex()) * ROW + TOP - 8);
   const isOut = (start: string) => app.excludedCycles.includes(start);
   function toggleOut(start: string, out: boolean) {
     const cur = app.excludedCycles;
@@ -126,7 +181,9 @@
   <section>
     <h2>{t("Cycle history")}</h2>
     <Glass pad="14px 10px 10px">
-      <svg viewBox="0 0 {RW} {histH}" role="img" aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
+      <div class="chart">
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <svg bind:this={svgEl} class="histsvg" viewBox="0 0 {RW} {histH}" role="img" onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey} aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
         <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(255,255,255,0.05)" />
         <text x={hx(NORMAL_MIN)} y="9" class="tick" text-anchor="middle">{NORMAL_MIN}</text>
         <text x={hx(NORMAL_MAX)} y="9" class="tick" text-anchor="middle">{NORMAL_MAX}</text>
@@ -139,8 +196,8 @@
             aria-label={out
               ? t("Cycle from {date}, {len} days, period {pl} days, left out of predictions", { date: fmtLong(c.start), len: c.length, pl: c.periodLength })
               : t("Cycle from {date}, {len} days, period {pl} days", { date: fmtLong(c.start), len: c.length, pl: c.periodLength })}
-            onclick={() => (openCycle = openCycle === c.start ? null : c.start)}
-            onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCycle = openCycle === c.start ? null : c.start; } }}>
+            onclick={() => toggleRow(c.start)}
+            onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRow(c.start); } }}>
             <rect x="0" y={y} width={RW} height={ROW} rx="10" class="hit" />
             <text x="2" y={by + 15} class="tick">{fmt(c.start)}</text>
             <g opacity={out ? 0.45 : 1}>
@@ -154,7 +211,16 @@
           </g>
         {/each}
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <i style="background:rgba(255,255,255,0.3)"></i>{t("Cycle days")} <span class="band">{t("Shaded band is {min} to {max} days. Tap a cycle for options.", { min: NORMAL_MIN, max: NORMAL_MAX })}</span></div>
+      {#if scrubbed && openInfo}
+        <div class="readout" style="top: {(readTop / histH) * 100}%" aria-hidden="true">
+          <Glass strong pad="6px 10px" radius="12px">
+            <span class="r1">{t("Started {date}", { date: fmtDay(openInfo.start, { month: "short", day: "numeric", year: "numeric" }) })}</span>
+            <span class="r2">{t("{len} days, {pl} period days", { len: openInfo.length, pl: openInfo.periodLength })}</span>
+          </Glass>
+        </div>
+      {/if}
+      </div>
+      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <i style="background:rgba(255,255,255,0.3)"></i>{t("Cycle days")} <span class="band">{t("Shaded band is {min} to {max} days. Tap or drag across a cycle for options.", { min: NORMAL_MIN, max: NORMAL_MAX })}</span></div>
     </Glass>
     {#if openInfo}
       <Glass pad="4px 16px" class="leave">
@@ -267,6 +333,12 @@
   .likely { color: var(--text-3); font-size: 13px; }
   .peri { margin: 18px 0; }
   .notes { margin-top: 24px; }
+  .chart { position: relative; }
+  .histsvg { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .readout { position: absolute; right: 4px; transform: translateY(calc(-50% + 21px)); pointer-events: none; z-index: 2; }
+  .readout :global(.glass) { display: grid; gap: 1px; }
+  .r1 { font-size: 12.5px; font-weight: 650; }
+  .r2 { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .hrow { cursor: pointer; outline: none; }
   .hrow .hit { fill: transparent; }
   .hrow.open .hit { fill: rgba(255,255,255,0.06); stroke: rgba(255,255,255,0.35); stroke-width: 1; }

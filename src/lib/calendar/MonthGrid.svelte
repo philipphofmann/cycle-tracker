@@ -62,6 +62,7 @@
         class="cell"
         class:band={c.band} class:bl={c.bandL} class:br={c.bandR}
         style:grid-column-start={i === 0 ? lead + 1 : null}
+        data-date={c.d}
         onclick={() => onpick(c.d)}
         aria-label={label(c)}
         aria-current={c.today ? "date" : undefined}
@@ -81,6 +82,8 @@
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     width: 100%; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    /* A long press shows a preview, so the system callout and text selection stay off. */
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
   }
   /* The fertile band sits behind the number row only, centered on the 36px circle. */
   .cell.band::before {
