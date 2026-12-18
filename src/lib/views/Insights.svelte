@@ -102,19 +102,19 @@
   </Glass>
 {:else}
   <section class="cards" aria-label="Summary">
-    <Glass class="card" pad="16px 16px 14px" style="--c: var(--iris)">
+    <Glass class="card" pad="14px 16px 16px" style="--c: var(--iris)">
       <span class="lbl">Average cycle</span>
       <span class="num display">{summary.cycleLength}<small>days</small></span>
     </Glass>
-    <Glass class="card" pad="16px 16px 14px" style="--c: var(--bloom)">
+    <Glass class="card" pad="14px 16px 16px" style="--c: var(--bloom)">
       <span class="lbl">Average period</span>
       <span class="num display">{summary.periodLength}<small>days</small></span>
     </Glass>
-    <Glass class="card" pad="16px 16px 14px" style="--c: var(--mint)">
+    <Glass class="card" pad="14px 16px 16px" style="--c: var(--mint)">
       <span class="lbl">Variation</span>
       <span class="num display">±{summary.variation}<small>days</small></span>
     </Glass>
-    <Glass class="card" pad="16px 16px 14px" style="--c: var(--apricot)">
+    <Glass class="card" pad="14px 16px 16px" style="--c: var(--apricot)">
       <span class="lbl">Cycles counted</span>
       <span class="num display">{summary.count}</span>
     </Glass>
@@ -135,7 +135,7 @@
           {@const by = y + 12}
           {@const out = isOut(c.start)}
           <g class="hrow" class:out class:open={openCycle === c.start} role="button" tabindex="0" aria-expanded={openCycle === c.start}
-            aria-label="Cycle from {fmtLong(c.start)}, {c.length} days{out ? ', left out of predictions' : ''}"
+            aria-label="Cycle from {fmtLong(c.start)}, {c.length} days, period {c.periodLength} days{out ? ', left out of predictions' : ''}"
             onclick={() => (openCycle = openCycle === c.start ? null : c.start)}
             onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCycle = openCycle === c.start ? null : c.start; } }}>
             <rect x="0" y={y} width={RW} height={ROW} rx="10" class="hit" />
@@ -145,23 +145,24 @@
               <rect x={LEFT} y={by} width={Math.max(20, hx(c.periodLength) - LEFT)} height="20" rx="10" fill="var(--bloom)" />
               {#if flag}<rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="none" stroke="var(--apricot)" stroke-width="1.5" stroke-dasharray="3 3" />{/if}
               </g>
+            <text x={LEFT + Math.max(20, hx(c.periodLength) - LEFT) / 2} y={by + 14.5} class="plen" text-anchor="middle" opacity={out ? 0.6 : 1}>{c.periodLength}</text>
             <text x={hx(c.length) + 7} y={by + 15} class="len" class:flag fill={flag ? "var(--apricot)" : "var(--text)"}>{c.length}</text>
             {#if out}<text x={Math.max(LEFT + 30, hx(c.periodLength)) + 8} y={by + 15} class="left-out">Left out</text>{/if}
           </g>
         {/each}
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>Period <i style="background:rgba(255,255,255,0.3)"></i>Rest of cycle <span class="band">Shaded band is {NORMAL_MIN} to {NORMAL_MAX} days. Tap a cycle for options.</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>Period days <i style="background:rgba(255,255,255,0.3)"></i>Cycle days <span class="band">Shaded band is {NORMAL_MIN} to {NORMAL_MAX} days. Tap a cycle for options.</span></div>
     </Glass>
     {#if openInfo}
       <Glass pad="4px 16px" class="leave">
         <label class="switch">
-          <span class="txt"><span class="l">Leave out of predictions</span><span class="h">Cycle from {fmt(openInfo.start)}, {openInfo.length} days. Use this after illness or travel.</span></span>
+          <span class="txt"><span class="l">Leave out of predictions</span><span class="h">Cycle from {fmt(openInfo.start)}, {openInfo.length} days with {openInfo.periodLength} period days. Use this after illness or travel.</span></span>
           <input type="checkbox" role="switch" checked={isOut(openInfo.start)} onchange={(e) => toggleOut(openInfo.start, e.currentTarget.checked)} />
         </label>
       </Glass>
     {/if}
   </section>
-  <HealthNotes />
+  <section class="notes"><HealthNotes /></section>
 {/if}
 
 <SymptomPatterns />
@@ -236,15 +237,16 @@
   .primary:active { transform: scale(0.97); }
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
   .cards :global(.card) { margin: 0; }
-  :global(.card) { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 112px; overflow: hidden; }
+  :global(.card) { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 0; overflow: hidden; }
   :global(.card)::after { content: ""; position: absolute; left: 16px; bottom: 0; width: 24px; height: 3px; border-radius: 3px; background: var(--c); }
   .lbl { color: var(--text-2); font-size: 13.5px; font-weight: 550; white-space: nowrap; }
-  .num { font-size: 34px; line-height: 1.05; font-weight: 300; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .num small { font-family: var(--font-ui); font-size: 13px; color: var(--text-3); margin-left: 5px; letter-spacing: 0; }
+  .num { font-size: 46px; letter-spacing: -0.04em; line-height: 1.05; font-weight: 300; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .num small { font-family: var(--font-ui); font-size: 15px; color: var(--text-3); margin-left: 5px; letter-spacing: 0; }
   .explain { margin: 12px 4px 0; color: var(--text-2); font-size: 14.5px; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   .tick { fill: var(--text-3); font-size: 10.5px; font-family: var(--font-ui); }
   .len { font-size: 13px; font-weight: 650; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
+  .plen { font-size: 12px; font-weight: 650; fill: var(--ink); pointer-events: none; }
   .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 8px 8px 2px; font-size: 12.5px; color: var(--text-2); }
   .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .legend i + i, .legend .band { margin-left: 6px; }
@@ -260,6 +262,7 @@
   .range { font-weight: 600; font-variant-numeric: tabular-nums; }
   .likely { color: var(--text-3); font-size: 13px; }
   .peri { margin: 18px 0; }
+  .notes { margin-top: 24px; }
   .hrow { cursor: pointer; outline: none; }
   .hrow .hit { fill: transparent; }
   .hrow.open .hit { fill: rgba(255,255,255,0.06); stroke: rgba(255,255,255,0.35); stroke-width: 1; }
