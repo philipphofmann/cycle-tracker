@@ -19,8 +19,6 @@
   import NotifySection from "../notify/NotifySection.svelte";
 
   const MIN_PASS = 8;
-  // Test switch for finding slow sections. ?cut=privacy,cycle,tracking,reminders,about hides those sections.
-  const cut = new URLSearchParams(location.search).get("cut")?.split(",") ?? [];
   const slug = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
   // Privacy
@@ -189,7 +187,6 @@
 <div class="groups">
   <InstallHint />
 
-  {#if !cut.includes("privacy")}
   <section style:--accent="var(--iris)">
     <h2>Privacy and backup</h2>
     <Glass pad="0">
@@ -291,9 +288,7 @@
       </div>
     </Glass>
   </section>
-  {/if}
 
-  {#if !cut.includes("cycle")}
   <section style:--accent="var(--bloom)">
     <h2>Cycle</h2>
     <Glass>
@@ -325,9 +320,7 @@
       </div>
     </Glass>
   </section>
-  {/if}
 
-  {#if !cut.includes("tracking")}
   <section style:--accent="var(--bloom-soft)">
     <h2>Tracking</h2>
     <div class="extras">
@@ -335,9 +328,7 @@
       {#if app.settings.mode === "pregnancy"}<PregnancySetup />{/if}
     </div>
   </section>
-  {/if}
 
-  {#if !cut.includes("reminders")}
   <section style:--accent="var(--pearl)">
     <h2>Reminders and sharing</h2>
     <div class="extras">
@@ -346,9 +337,7 @@
       <ReportSection />
     </div>
   </section>
-  {/if}
 
-  {#if !cut.includes("danger")}
   <section class="dz">
     <Glass class="danger" pad="16px">
       <div class="stack">
@@ -365,9 +354,7 @@
       </div>
     </Glass>
   </section>
-  {/if}
 
-  {#if !cut.includes("about")}
   <section style:--accent="var(--apricot)">
     <h2>About</h2>
     <Glass>
@@ -378,7 +365,6 @@
       </div>
     </Glass>
   </section>
-  {/if}
 </div>
 
 <style>
