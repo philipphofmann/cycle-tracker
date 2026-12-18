@@ -15,6 +15,16 @@ Ovavis is a private period tracker that runs as a web app on iPhone and Android.
 
 Run `pnpm check`, `pnpm test` and `pnpm build` before you push. AGENTS.md has the rules for code and design.
 
+## Deploy
+
+The app runs at https://app.ovavis.com and the website at https://ovavis.com. Both are static sites on Cloudflare Workers.
+
+1. Log in once with `pnpm dlx wrangler login`.
+2. Run `pnpm run deploy` in the repo to check, test, build and upload the app.
+3. Run `pnpm run deploy` in `website/` to upload the website.
+
+GitHub Actions runs the checks on every push.
+
 ## License
 
 Ovavis is free software under the GNU General Public License, version 3 or later. See LICENSE.
