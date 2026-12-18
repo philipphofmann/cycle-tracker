@@ -1,0 +1,12 @@
+# Security headers for Cloudflare. The page also has its own Content Security Policy in index.html.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+# The service worker must never be cached, so updates arrive.
+/sw.js
+  Cache-Control: no-cache
