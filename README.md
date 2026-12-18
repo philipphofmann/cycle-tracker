@@ -220,7 +220,7 @@ Run `pnpm check`, `pnpm test` and `pnpm build` before you push. [AGENTS.md](AGEN
 
 ## Deploy
 
-The app runs at https://app.ovavis.com and the website at https://ovavis.com. Both are static sites on Cloudflare Workers. Run `pnpm run deploy` to check, test, build and upload the app. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#deploy) has the steps for the app, the test version and the website.
+The app runs at https://app.ovavis.com on GitHub Pages. Every push to main runs the checks, builds the app and publishes it, so the [Deployments page](https://github.com/philipphofmann/ovavis/deployments) shows which commit runs at the app address. The website runs at https://ovavis.com on Cloudflare Workers. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#deploy) has the steps for the app, the test version and the website.
 
 ## FAQ
 
@@ -229,6 +229,9 @@ No. All data stays on your phone. The app has no account and no server.
 
 **What happens if I lose my phone?**
 Your phone holds the only copy. Export a backup in You now and then and keep the file somewhere safe. You can import it on a new phone.
+
+**How can I check that the app runs this code?**
+GitHub Actions builds the app from each commit and publishes it on GitHub Pages. The [Deployments page](https://github.com/philipphofmann/ovavis/deployments) links each live version to its commit and build log.
 
 **Can I use Ovavis as birth control?**
 No. Predictions are estimates and Ovavis cannot prevent pregnancy.

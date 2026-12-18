@@ -9,8 +9,7 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "deploy": "pnpm check && pnpm test && pnpm build && pnpm dlx wrangler deploy",
-    "deploy:test": "pnpm build && pnpm dlx wrangler deploy --env test"
+    "deploy:test": "pnpm check && pnpm test && pnpm build && pnpm dlx wrangler deploy"
   },
   "packageManager": "pnpm@12.29.0",
   "devDependencies": {

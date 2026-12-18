@@ -61,15 +61,16 @@ Save each shot as PNG and as WebP with `cwebp -q 84`. Keep each WebP under 250 K
 
 ## Deploy
 
-The app and the website are static sites on Cloudflare Workers. The app runs at https://app.ovavis.com and the website at https://ovavis.com.
+The app runs at https://app.ovavis.com on GitHub Pages. The workflow `.github/workflows/pages.yml` runs the checks, builds the app and publishes it on every push to main. Anyone can open the Actions tab or the Deployments page on GitHub and see which commit runs at the app address.
+
+The website runs at https://ovavis.com on Cloudflare Workers.
 
 1. Log in once with `pnpm dlx wrangler login`.
-2. Run `pnpm run deploy` in the repository. It runs the checks, builds the app and uploads it with wrangler.
-3. Run `pnpm install` in `website/` once. Then run `pnpm run deploy` in `website/` to build and upload the website.
+2. Run `pnpm install` in `website/` once. Then run `pnpm run deploy` in `website/` to build and upload the website.
 
 ### Test version
 
-`pnpm run deploy:test` builds the app and uploads it to https://test.ovavis.com. The test version has its own storage and a badge, so real data stays out of it. New features go there first.
+`pnpm run deploy:test` runs the checks, builds the app and uploads it to https://test.ovavis.com on Cloudflare Workers. The test version has its own storage and a badge, so real data stays out of it. New features go there first.
 
 ## Project layout
 
