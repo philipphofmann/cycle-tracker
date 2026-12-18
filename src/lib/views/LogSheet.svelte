@@ -779,6 +779,20 @@
   .temp input:focus, .notebox textarea:focus, .addinput:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+  /* Light theme: controls are translucent glass pills with a bright top edge. */
+  :global(:root[data-theme="light"]) .chip,
+  :global(:root[data-theme="light"]) .flow,
+  :global(:root[data-theme="light"]) .arrow,
+  :global(:root[data-theme="light"]) .step,
+  :global(:root[data-theme="light"]) .closebtn { background: var(--pill-bg); }
+  :global(:root[data-theme="light"]) .arrow:hover, :global(:root[data-theme="light"]) .step:hover,
+  :global(:root[data-theme="light"]) .closebtn:hover { background: var(--glass-fill-strong); }
+  :global(:root[data-theme="light"]) .arrow, :global(:root[data-theme="light"]) .step,
+  :global(:root[data-theme="light"]) .closebtn { box-shadow: var(--glass-shadow-sm); }
+  :global(:root[data-theme="light"]) .chip.on { background: color-mix(in srgb, var(--c) 34%, var(--pill-base)); }
+  :global(:root[data-theme="light"]) .seg { background: var(--pill-base); }
+  :global(:root[data-theme="light"]) .segbtn.on { background: color-mix(in srgb, var(--c) 40%, var(--pill-base)); }
+
   @media (max-width: 380px) {
     .scroll { padding-inline: 14px; }
     .flows { grid-template-columns: repeat(5, 1fr); gap: 4px; }

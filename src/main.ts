@@ -9,7 +9,8 @@ import { startBgSync } from "./lib/ui/background.svelte";
 import { applyTheme, storedTheme } from "./lib/ui/theme";
 import { startThemeSync } from "./lib/ui/theme.svelte";
 
-// Apply the last background before mount so the page does not flash the default.
+// public/theme-init.js already set data-theme and data-bg before first paint. Apply them again here
+// so the theme-color meta and the saved choice stay in step with the app code.
 applyBg(storedBg());
 applyTheme(storedTheme());
 startBgSync();

@@ -19,6 +19,25 @@
   --glass-shadow: 0 20px 50px -20px rgba(5, 0, 15, 0.7);
   --glass-shadow-sm: 0 8px 20px -12px rgba(5, 0, 15, 0.7);
   --glass-line: rgba(255, 255, 255, 0.14);
+  /* Recipe for Glass.svelte. Sheen sits over the fill. Hi is the inner top light and edge. Rim is the gradient border. */
+  --gl-fill: var(--glass-fill);
+  --gl-sat: saturate(180%);
+  --gl-sat-r: saturate(190%);
+  --gl-sat-c: saturate(160%);
+  --pill-bg: rgba(var(--wh), 0.06);
+  --pill-base: rgba(var(--wh), 0.06);
+  --cal-top-bg: linear-gradient(to bottom, var(--ink) calc(100% - 20px), transparent);
+  --cal-top-bf: none;
+  --cal-mask-top: none;
+  --cal-scrim-a: 94%;
+  --cal-scrim-bf: none;
+  --cal-mask-st: none;
+  --cal-mask-sb: none;
+  --gl-fill-strong: var(--glass-fill-strong);
+  --gl-sheen: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03) 60%);
+  --gl-sheen-strong: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 60%);
+  --gl-hi: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.06);
+  --gl-rim: linear-gradient(140deg, rgba(255,255,255,0.55), rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.02) 65%, rgba(255,255,255,0.28));
   --blur: 26px;
 
   /* Theme helpers. Dark values are the ones the app always used. Light mode swaps them below.
@@ -110,35 +129,57 @@ html[data-bg]:not([data-bg="aurora"]) .aurora .f3 { background: radial-gradient(
 /* Soft dark scrim behind the ring center, so its text keeps AA contrast on the brighter glows. */
 html[data-bg]:not([data-bg="aurora"]) .aurora::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 150px, rgba(var(--scrim-rgb), 0.8), rgba(var(--scrim-rgb), 0.4) 90px, transparent 175px); }
 
-/* Light mode. main.ts sets data-theme to "light" or "dark" after it resolves the Automatic choice.
-   Base and ink come from the Ovavis website. Phase fills stay bright. Text and thin lines use the darker -t colors. */
+/* Light mode. public/theme-init.js sets data-theme to "light" or "dark" before first paint and resolves the Automatic choice.
+   Without the attribute, prefers-color-scheme decides (the second copy of this block, in the media query below).
+   Base and ink come from the Ovavis website. Phase fills stay bright. Text and thin lines use the darker -t colors.
+   Glass is a clear pane. A tinted, mostly transparent fill lets the aurora show through. A bright top edge and a
+   violet shadow lift it off the page. Cards stay free of backdrop blur. Only bars and sheets blur. */
 :root[data-theme="light"] {
   --ink: #fbfaf9;
   --ink-2: #f1edf0;
   --text: #16201b;
-  --text-2: rgba(22, 32, 27, 0.8);
-  --text-3: rgba(22, 32, 27, 0.66);
+  --text-2: rgba(22, 32, 27, 0.86);
+  --text-3: rgba(22, 32, 27, 0.82);
 
-  --glass-fill: rgba(255, 255, 255, 0.5);
-  --glass-fill-strong: rgba(255, 255, 255, 0.74);
+  --glass-fill: rgba(255, 255, 255, 0.28);
+  /* Controls: a pill of translucent white, brighter at the top, with a 1 px bright top edge as its first layer. */
+  --glass-fill-strong: linear-gradient(rgba(255, 255, 255, 1) 0 1px, transparent 1px), linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+  --pill-bg: linear-gradient(rgba(255, 255, 255, 1) 0 1px, transparent 1px), linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2));
+  --pill-base: rgba(255, 255, 255, 0.34);
+  --gl-sat: saturate(240%);
+  --gl-sat-r: saturate(250%);
+  --gl-sat-c: saturate(220%);
+  --cal-top-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.38) calc(100% - 20px), transparent);
+  --cal-top-bf: blur(20px) saturate(220%);
+  --cal-mask-top: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+  --cal-scrim-a: 40%;
+  --cal-scrim-bf: blur(14px) saturate(200%);
+  --cal-mask-st: linear-gradient(to bottom, #000 60%, transparent);
+  --cal-mask-sb: linear-gradient(to top, #000 50%, transparent);
   --glass-edge: rgba(22, 32, 27, 0.13);
-  --glass-shadow: 0 12px 30px -18px rgba(40, 20, 40, 0.38), 0 1px 2px rgba(40, 20, 40, 0.05);
-  --glass-shadow-sm: 0 8px 20px -12px rgba(40, 20, 40, 0.34);
-  --glass-line: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 18px 38px -18px rgba(86, 64, 207, 0.36), 0 3px 8px -3px rgba(70, 40, 110, 0.12);
+  --glass-shadow-sm: 0 8px 20px -12px rgba(86, 64, 207, 0.34);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --gl-fill: rgba(250, 246, 255, 0.08);
+  --gl-fill-strong: rgba(252, 249, 255, 0.14);
+  --gl-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.02) 62%);
+  --gl-sheen-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 62%);
+  --gl-hi: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 0.5px rgba(70, 40, 110, 0.1);
+  --gl-rim: linear-gradient(140deg, rgba(255,255,255,1), rgba(255,255,255,0.32) 35%, rgba(255,255,255,0.14) 65%, rgba(255,255,255,0.75));
 
   --wh: 22, 32, 27;
   --tx-rgb: 22, 32, 27;
   --sel-rim: #16201b;
   --focus: #5640cf;
   --pearl-line: #8f7bff;
-  --field-1: rgba(255, 255, 255, 0.78);
-  --field-2: rgba(255, 255, 255, 0.7);
-  --field-3: rgba(255, 255, 255, 0.62);
-  --backdrop: rgba(22, 32, 27, 0.32);
+  --field-1: rgba(255, 255, 255, 0.5);
+  --field-2: rgba(255, 255, 255, 0.42);
+  --field-3: rgba(255, 255, 255, 0.4);
+  --backdrop: rgba(70, 50, 110, 0.2);
   --sheet-rgb: 251, 250, 249;
-  --sheet-a: 0.95;
+  --sheet-a: 0.4;
   --scrim-rgb: 251, 250, 249;
-  --bar-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.9));
+  --bar-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.16));
   --knob-shadow: 0 1px 3px rgba(22, 32, 27, 0.3);
 
   --bloom-t: #b81c4a;
@@ -147,13 +188,76 @@ html[data-bg]:not([data-bg="aurora"]) .aurora::after { content: ""; position: ab
   --apricot-t: #a24b1a;
   --pearl-t: #6a4fd0;
 
-  --af1: 0.55;
-  --af2: 0.34;
-  --af3: 0.4;
+  --af1: 0.85;
+  --af2: 0.68;
+  --af3: 0.82;
   color-scheme: light;
 }
-:root[data-theme="light"][data-bg="rose"], :root[data-theme="light"] [data-bg-preview="rose"] { --bb1: color-mix(in srgb, var(--bloom) 16%, var(--ink)); --bb2: color-mix(in srgb, var(--bloom) 10%, var(--ink)); --g1: var(--bloom); --o1: 60%; --g2: var(--apricot); --o2: 28%; --g3: var(--bloom); --o3: 50%; }
-:root[data-theme="light"][data-bg="mint"], :root[data-theme="light"] [data-bg-preview="mint"] { --bb1: color-mix(in srgb, var(--mint) 22%, var(--ink)); --bb2: color-mix(in srgb, var(--mint) 14%, var(--ink)); --g1: var(--mint); --o1: 50%; --g2: var(--mint); --o2: 32%; --g3: var(--mint); --o3: 45%; }
-:root[data-theme="light"][data-bg="iris"], :root[data-theme="light"] [data-bg-preview="iris"] { --bb1: color-mix(in srgb, var(--iris) 20%, var(--ink)); --bb2: color-mix(in srgb, var(--iris) 13%, var(--ink)); --g1: var(--iris); --o1: 55%; --g2: var(--iris); --o2: 30%; --g3: var(--iris); --o3: 45%; }
-:root[data-theme="light"][data-bg="dusk"], :root[data-theme="light"] [data-bg-preview="dusk"] { --bb1: color-mix(in srgb, var(--apricot) 26%, var(--ink)); --bb2: color-mix(in srgb, var(--apricot) 17%, var(--ink)); --g1: var(--apricot); --o1: 55%; --g2: var(--bloom); --o2: 30%; --g3: var(--apricot); --o3: 50%; }
-:root[data-theme="light"][data-bg="night"], :root[data-theme="light"] [data-bg-preview="night"] { --bb1: color-mix(in srgb, var(--iris) 9%, var(--ink)); --bb2: color-mix(in srgb, var(--iris) 5%, var(--ink)); --g1: var(--iris); --o1: 26%; --g2: var(--bloom); --o2: 14%; --g3: var(--iris); --o3: 22%; }
+:root[data-theme="light"][data-bg="rose"], :root[data-theme="light"] [data-bg-preview="rose"] { --bb1: color-mix(in srgb, var(--bloom) 16%, var(--ink)); --bb2: color-mix(in srgb, var(--bloom) 10%, var(--ink)); --g1: var(--bloom); --o1: 81%; --g2: var(--apricot); --o2: 38%; --g3: var(--bloom); --o3: 68%; }
+:root[data-theme="light"][data-bg="mint"], :root[data-theme="light"] [data-bg-preview="mint"] { --bb1: color-mix(in srgb, var(--mint) 22%, var(--ink)); --bb2: color-mix(in srgb, var(--mint) 14%, var(--ink)); --g1: var(--mint); --o1: 68%; --g2: var(--mint); --o2: 43%; --g3: var(--mint); --o3: 61%; }
+:root[data-theme="light"][data-bg="iris"], :root[data-theme="light"] [data-bg-preview="iris"] { --bb1: color-mix(in srgb, var(--iris) 20%, var(--ink)); --bb2: color-mix(in srgb, var(--iris) 13%, var(--ink)); --g1: var(--iris); --o1: 74%; --g2: var(--iris); --o2: 41%; --g3: var(--iris); --o3: 61%; }
+:root[data-theme="light"][data-bg="dusk"], :root[data-theme="light"] [data-bg-preview="dusk"] { --bb1: color-mix(in srgb, var(--apricot) 26%, var(--ink)); --bb2: color-mix(in srgb, var(--apricot) 17%, var(--ink)); --g1: var(--apricot); --o1: 74%; --g2: var(--bloom); --o2: 41%; --g3: var(--apricot); --o3: 68%; }
+:root[data-theme="light"][data-bg="night"], :root[data-theme="light"] [data-bg-preview="night"] { --bb1: color-mix(in srgb, var(--iris) 9%, var(--ink)); --bb2: color-mix(in srgb, var(--iris) 5%, var(--ink)); --g1: var(--iris); --o1: 35%; --g2: var(--bloom); --o2: 19%; --g3: var(--iris); --o3: 30%; }
+
+/* Same light tokens when no data-theme is set yet (script blocked or not yet run). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+  --ink: #fbfaf9;
+  --ink-2: #f1edf0;
+  --text: #16201b;
+  --text-2: rgba(22, 32, 27, 0.86);
+  --text-3: rgba(22, 32, 27, 0.82);
+
+  --glass-fill: rgba(255, 255, 255, 0.28);
+  /* Controls: a pill of translucent white, brighter at the top, with a 1 px bright top edge as its first layer. */
+  --glass-fill-strong: linear-gradient(rgba(255, 255, 255, 1) 0 1px, transparent 1px), linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+  --pill-bg: linear-gradient(rgba(255, 255, 255, 1) 0 1px, transparent 1px), linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2));
+  --pill-base: rgba(255, 255, 255, 0.34);
+  --gl-sat: saturate(240%);
+  --gl-sat-r: saturate(250%);
+  --gl-sat-c: saturate(220%);
+  --cal-top-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.38) calc(100% - 20px), transparent);
+  --cal-top-bf: blur(20px) saturate(220%);
+  --cal-mask-top: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+  --cal-scrim-a: 40%;
+  --cal-scrim-bf: blur(14px) saturate(200%);
+  --cal-mask-st: linear-gradient(to bottom, #000 60%, transparent);
+  --cal-mask-sb: linear-gradient(to top, #000 50%, transparent);
+  --glass-edge: rgba(22, 32, 27, 0.13);
+  --glass-shadow: 0 18px 38px -18px rgba(86, 64, 207, 0.36), 0 3px 8px -3px rgba(70, 40, 110, 0.12);
+  --glass-shadow-sm: 0 8px 20px -12px rgba(86, 64, 207, 0.34);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --gl-fill: rgba(250, 246, 255, 0.08);
+  --gl-fill-strong: rgba(252, 249, 255, 0.14);
+  --gl-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.02) 62%);
+  --gl-sheen-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 62%);
+  --gl-hi: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 0.5px rgba(70, 40, 110, 0.1);
+  --gl-rim: linear-gradient(140deg, rgba(255,255,255,1), rgba(255,255,255,0.32) 35%, rgba(255,255,255,0.14) 65%, rgba(255,255,255,0.75));
+
+  --wh: 22, 32, 27;
+  --tx-rgb: 22, 32, 27;
+  --sel-rim: #16201b;
+  --focus: #5640cf;
+  --pearl-line: #8f7bff;
+  --field-1: rgba(255, 255, 255, 0.5);
+  --field-2: rgba(255, 255, 255, 0.42);
+  --field-3: rgba(255, 255, 255, 0.4);
+  --backdrop: rgba(70, 50, 110, 0.2);
+  --sheet-rgb: 251, 250, 249;
+  --sheet-a: 0.4;
+  --scrim-rgb: 251, 250, 249;
+  --bar-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.16));
+  --knob-shadow: 0 1px 3px rgba(22, 32, 27, 0.3);
+
+  --bloom-t: #b81c4a;
+  --mint-t: #0a7256;
+  --iris-t: #5640cf;
+  --apricot-t: #a24b1a;
+  --pearl-t: #6a4fd0;
+
+  --af1: 0.85;
+  --af2: 0.68;
+  --af3: 0.82;
+  color-scheme: light;
+}
+}

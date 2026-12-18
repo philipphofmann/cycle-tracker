@@ -306,12 +306,15 @@
   .chip.flow { background: color-mix(in oklab, var(--bloom) 22%, transparent); color: var(--text); border-color: transparent; }
   .undo { position: fixed; z-index: 31; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 108px); display: flex; justify-content: center; animation: pvin 0.14s ease-out; }
   .scrim { position: fixed; left: 0; right: 0; z-index: 4; pointer-events: none; }
-  .scrim.top { top: 0; height: 88px; background: linear-gradient(to bottom, color-mix(in oklab, var(--ink) 94%, transparent) 60%, transparent); }
-  .scrim.bottom { bottom: 0; height: 112px; background: linear-gradient(to top, color-mix(in oklab, var(--ink) 94%, transparent) 50%, transparent); }
+  /* The light theme turns these fades into soft blurs, so the aurora shows through. Dark keeps the solid fades. */
+  .scrim.top { top: 0; height: 88px; background: linear-gradient(to bottom, color-mix(in oklab, var(--ink) var(--cal-scrim-a), transparent) 60%, transparent); -webkit-backdrop-filter: var(--cal-scrim-bf); backdrop-filter: var(--cal-scrim-bf); -webkit-mask-image: var(--cal-mask-st); mask-image: var(--cal-mask-st); }
+  .scrim.bottom { bottom: 0; height: 112px; background: linear-gradient(to top, color-mix(in oklab, var(--ink) var(--cal-scrim-a), transparent) 50%, transparent); -webkit-backdrop-filter: var(--cal-scrim-bf); backdrop-filter: var(--cal-scrim-bf); -webkit-mask-image: var(--cal-mask-sb); mask-image: var(--cal-mask-sb); }
   .top { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 5; margin-bottom: 8px; isolation: isolate; }
   .top::before {
     content: ""; position: absolute; z-index: -1; left: -18px; right: -18px; bottom: -20px; top: calc(-1 * (var(--safe-top) + 8px));
-    background: linear-gradient(to bottom, var(--ink) calc(100% - 20px), transparent);
+    background: var(--cal-top-bg);
+    -webkit-backdrop-filter: var(--cal-top-bf); backdrop-filter: var(--cal-top-bf);
+    -webkit-mask-image: var(--cal-mask-top); mask-image: var(--cal-mask-top);
   }
   .bar { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .actions { display: flex; align-items: center; gap: 8px; }
@@ -323,7 +326,7 @@
   }
   .tog.on { background: var(--bloom); border-color: transparent; color: var(--on-fill); }
   .hint { margin: 0 4px 12px; font-size: 14px; color: var(--text-2); }
-  :global(.legend) { min-height: 36px; display: flex; align-items: center; }
+  :global(.legend) { min-height: 36px; display: flex; align-items: center; -webkit-backdrop-filter: var(--cal-scrim-bf); backdrop-filter: var(--cal-scrim-bf); }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 12px; letter-spacing: -0.01em; color: var(--text-2); }
   li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .k { display: inline-block; flex: none; box-sizing: border-box; }
