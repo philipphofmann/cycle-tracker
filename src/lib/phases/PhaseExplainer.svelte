@@ -66,7 +66,7 @@
 {/if}
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(10, 4, 18, 0.6); opacity: 0; transition: opacity 0.25s ease; }
+  .backdrop { position: fixed; inset: 0; z-index: 100; background: var(--backdrop); opacity: 0; transition: opacity 0.25s ease; }
   .backdrop.open { opacity: 1; }
   .sheet {
     position: fixed; z-index: 101; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(100%, 560px);
@@ -76,7 +76,7 @@
   .field {
     position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
     background:
-      linear-gradient(rgba(23, 13, 34, 0.96), rgba(23, 13, 34, 0.96)),
+      linear-gradient(rgba(var(--sheet-rgb), 0.96), rgba(var(--sheet-rgb), 0.96)),
       radial-gradient(120% 60% at 15% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 70%);
   }
   .col { display: flex; flex-direction: column; max-height: min(80dvh, 560px); padding-bottom: env(safe-area-inset-bottom); }
@@ -85,7 +85,7 @@
   h2 i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
   .close {
     flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08); color: var(--text); cursor: pointer;
+    background: rgba(var(--wh), 0.08); color: var(--text); cursor: pointer;
   }
   .close:active { transform: scale(0.92); }
   .scroll { overflow-y: auto; padding: 4px 20px 22px; display: grid; gap: 10px; }

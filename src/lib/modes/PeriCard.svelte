@@ -29,7 +29,7 @@
   h3 { margin: 0 0 8px; font-size: 18px; font-weight: 680; }
   .sum { margin: 0 0 14px; color: var(--text); }
   dl { margin: 0; display: grid; gap: 2px; }
-  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid rgba(var(--wh), 0.08); }
   dt { color: var(--text-2); }
   dd { margin: 0; font-weight: 620; text-align: right; }
   .note { margin: 10px 0 0; font-size: 13px; color: var(--text-3); }

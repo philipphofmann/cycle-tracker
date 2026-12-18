@@ -190,7 +190,7 @@
       <div class="chart">
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <svg bind:this={svgEl} bind:clientWidth={svgW} class="histsvg" viewBox="0 0 {RW} {histH}" role="img" onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey} aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
-        <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(255,255,255,0.05)" />
+        <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(var(--wh), 0.05)" />
         <text x={hx(NORMAL_MIN)} y="9" class="tick" text-anchor="middle">{NORMAL_MIN}</text>
         <text x={hx(NORMAL_MAX)} y="9" class="tick" text-anchor="middle">{NORMAL_MAX}</text>
         {#each hist as c, i}
@@ -207,12 +207,12 @@
             <rect x="0" y={y} width={RW} height={ROW} rx="10" class="hit" />
             <text x="2" y={by + 15} class="tick">{fmt(c.start)}</text>
             <g opacity={out ? 0.45 : 1}>
-              <rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="rgba(255,255,255,0.16)" />
+              <rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="rgba(var(--wh), 0.16)" />
               <rect x={LEFT} y={by} width={Math.max(20, hx(c.periodLength) - LEFT)} height="20" rx="10" fill="var(--bloom)" />
-              {#if flag}<rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="none" stroke="var(--apricot)" stroke-width="1.5" stroke-dasharray="3 3" />{/if}
+              {#if flag}<rect x={LEFT} y={by} width={hx(c.length) - LEFT} height="20" rx="10" fill="none" stroke="var(--apricot-t)" stroke-width="1.5" stroke-dasharray="3 3" />{/if}
               </g>
             <text x={LEFT + Math.max(20, hx(c.periodLength) - LEFT) / 2} y={by + 14.5} class="plen" text-anchor="middle" opacity={out ? 0.6 : 1}>{c.periodLength}</text>
-            <text x={hx(c.length) + 7} y={by + 15} class="len" class:flag fill={flag ? "var(--apricot)" : "var(--text)"}>{c.length}</text>
+            <text x={hx(c.length) + 7} y={by + 15} class="len" class:flag fill={flag ? "var(--apricot-t)" : "var(--text)"}>{c.length}</text>
             {#if out}<text x={Math.max(LEFT + 30, hx(c.periodLength)) + 8} y={by + 15} class="left-out">{t("Left out")}</text>{/if}
           </g>
         {/each}
@@ -226,7 +226,7 @@
         </div>
       {/if}
       </div>
-      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <i style="background:rgba(255,255,255,0.3)"></i>{t("Cycle days")} <span class="band">{t("Shaded band is {min} to {max} days. Tap or drag across a cycle for options.", { min: NORMAL_MIN, max: NORMAL_MAX })}</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <i style="background:rgba(var(--wh), 0.3)"></i>{t("Cycle days")} <span class="band">{t("Shaded band is {min} to {max} days. Tap or drag across a cycle for options.", { min: NORMAL_MIN, max: NORMAL_MAX })}</span></div>
     </Glass>
     {#if openInfo}
       <Glass pad="4px 16px" class="leave">
@@ -251,21 +251,21 @@
       <svg viewBox="0 0 {B.w} {B.h}" role="img" aria-label={t("Basal body temperature from {from} to {to}. Period days are shaded pink.", { from: fmt(bbtView.first), to: fmt(bbtView.last) })}>
         {#each bbtView.bands as b}<rect x={b.x} y={B.t} width={b.w} height={B.h - B.b - B.t} fill="var(--bloom)" opacity="0.22" rx="3" />{/each}
         {#each [bbtView.lo, (bbtView.lo + bbtView.hi) / 2, bbtView.hi] as v}
-          <line x1={B.l} x2={B.w - B.r} y1={bbtView.y(v)} y2={bbtView.y(v)} stroke="rgba(255,255,255,0.1)" />
+          <line x1={B.l} x2={B.w - B.r} y1={bbtView.y(v)} y2={bbtView.y(v)} stroke="rgba(var(--wh), 0.1)" />
           <text x={B.l - 6} y={bbtView.y(v) + 4} class="tick" text-anchor="end">{v.toFixed(2)}</text>
         {/each}
-        <path d={bbtView.path} fill="none" stroke="var(--pearl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+        <path d={bbtView.path} fill="none" stroke="var(--pearl-t)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
         {#each bbtView.marks as m}
-          {#if m.cover}<line x1={m.cover.x1} x2={m.cover.x2} y1={m.cover.y} y2={m.cover.y} stroke="var(--pearl)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />{/if}
+          {#if m.cover}<line x1={m.cover.x1} x2={m.cover.x2} y1={m.cover.y} y2={m.cover.y} stroke="var(--pearl-t)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />{/if}
         {/each}
-        {#each bbtView.pts as p}<circle cx={p.x} cy={p.y} r="2.2" fill={p.period ? "var(--bloom)" : "var(--pearl)"} />{/each}
+        {#each bbtView.pts as p}<circle cx={p.x} cy={p.y} r="2.2" fill={p.period ? "var(--bloom)" : "var(--pearl-t)"} />{/each}
         {#each bbtView.marks as m}
-          <path d="M{m.x} {m.y - 9} l6 6 l-6 6 l-6 -6 z" fill="var(--pearl)" stroke="var(--ink)" stroke-width="1.5" />
+          <path d="M{m.x} {m.y - 9} l6 6 l-6 6 l-6 -6 z" fill="var(--pearl-t)" stroke="var(--ink)" stroke-width="1.5" />
         {/each}
         <text x={B.l} y={B.h - 6} class="tick">{fmt(bbtView.first)}</text>
         <text x={B.w - B.r} y={B.h - 6} class="tick" text-anchor="end">{fmt(bbtView.last)}</text>
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <svg class="key" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5 z" fill="var(--pearl)" /></svg>{t("Ovulation")} <svg class="key dash" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" x2="14" y1="2" y2="2" stroke="var(--pearl)" stroke-width="1.5" stroke-dasharray="3 3" /></svg>{t("Coverline")} <span class="band">{t("Temperature in °C")}</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <svg class="key" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5 z" fill="var(--pearl-t)" /></svg>{t("Ovulation")} <svg class="key dash" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" x2="14" y1="2" y2="2" stroke="var(--pearl)" stroke-width="1.5" stroke-dasharray="3 3" /></svg>{t("Coverline")} <span class="band">{t("Temperature in °C")}</span></div>
     </Glass>
     <p class="note">
       {#if latestOv}
@@ -311,7 +311,7 @@
   :global(.empty) h2 { font-family: var(--font-display); font-size: 28px; font-weight: 500; margin: 14px 0 6px; }
   :global(.empty) p { margin: 0 0 18px; color: var(--text-2); max-width: 30ch; }
   .orb { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--bloom-soft), var(--bloom) 45%, var(--iris)); filter: blur(0.5px); box-shadow: 0 0 60px -6px var(--bloom); opacity: 0.9; }
-  .primary { min-height: 48px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; background: var(--bloom); color: var(--ink); }
+  .primary { min-height: 48px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; background: var(--bloom); color: var(--on-fill); }
   .primary:active { transform: scale(0.97); }
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
   .cards :global(.card) { margin: 0; }
@@ -324,7 +324,7 @@
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   .tick { fill: var(--text-3); font-size: 10.5px; font-family: var(--font-ui); }
   .len { font-size: 13px; font-weight: 650; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
-  .plen { font-size: 12px; font-weight: 650; fill: var(--ink); pointer-events: none; }
+  .plen { font-size: 12px; font-weight: 650; fill: var(--on-fill); pointer-events: none; }
   .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 8px 8px 2px; font-size: 12.5px; color: var(--text-2); }
   .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .legend i + i, .legend .band { margin-left: 6px; }
@@ -335,7 +335,7 @@
   .toggle { display: block; width: 100%; height: 44px; border: 0; background: none; border-radius: var(--r-m); cursor: pointer; font-weight: 600; font-size: 15px; color: var(--text); }
   .toggle:active { transform: scale(0.98); }
   .preds { list-style: none; margin: 0; padding: 0; }
-  .preds li { display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+  .preds li { display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(var(--wh), 0.07); }
   .preds li:first-child { border-top: 0; }
   .idx { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
   .range { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -350,9 +350,9 @@
   .r2 { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .hrow { cursor: pointer; outline: none; }
   .hrow .hit { fill: transparent; }
-  .hrow.open .hit { fill: rgba(255,255,255,0.06); stroke: rgba(255,255,255,0.35); stroke-width: 1; }
-  .hrow:hover .hit { fill: rgba(255,255,255,0.05); }
-  .hrow:focus-visible .hit { stroke: var(--iris); stroke-width: 2; }
+  .hrow.open .hit { fill: rgba(var(--wh), 0.06); stroke: rgba(var(--wh), 0.35); stroke-width: 1; }
+  .hrow:hover .hit { fill: rgba(var(--wh), 0.05); }
+  .hrow:focus-visible .hit { stroke: var(--iris-t); stroke-width: 2; }
   .left-out { fill: var(--text-2); font-size: 11.5px; font-family: var(--font-ui); font-weight: 550; }
   .key { display: inline-block; width: 11px; height: 11px; margin-left: 6px; }
   .key.dash { width: 16px; height: 4px; }
@@ -361,8 +361,8 @@
   .switch .txt { display: grid; gap: 2px; }
   .switch .l { font-weight: 600; }
   .switch .h { font-size: 13px; color: var(--text-2); }
-  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; transition: background 0.2s; }
-  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: rgba(var(--wh), 0.18); position: relative; cursor: pointer; transition: background 0.2s; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: var(--knob-shadow); transition: transform 0.2s; }
   .switch input:checked { background: var(--iris); }
   .switch input:checked::after { transform: translateX(20px); }
   @media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }

@@ -212,8 +212,8 @@
   }
   .n.period { background: var(--c); border-color: transparent; color: #2a0612; }
   .n.pred { border: 1.5px dashed var(--bloom); background: none; color: var(--text); }
-  .today .n { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px rgba(255,255,255,0.45); }
-  .sel .n { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px rgba(255,255,255,0.9); }
+  .today .n { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px rgba(var(--wh), 0.45); }
+  .sel .n { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px rgba(var(--wh), 0.9); }
   .sel .wd { color: var(--text); }
   .mark { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
   .mark.on { background: var(--text-2); }
@@ -230,11 +230,11 @@
   .empty { margin: 0; color: var(--text-3); font-size: 14px; }
   .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .chips .k { font-size: 13px; flex-basis: 100%; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.1); font-size: 13px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(var(--wh), 0.1); font-size: 13px; }
   .chip.flow { background: var(--bloom); color: #2a0612; font-weight: 600; }
   .chip.more { color: var(--text-2); }
   .lv { display: inline-flex; gap: 2px; }
-  .lv i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.28); }
+  .lv i { width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--wh), 0.28); }
   .lv i.on { background: var(--text); }
   .note { margin: 0; color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .about { justify-self: start; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 14px; font-weight: 560; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

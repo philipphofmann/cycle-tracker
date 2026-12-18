@@ -50,11 +50,11 @@
             {#each TICKS as d}<text x={x(d) + step / 2} y="10" class="tick" text-anchor="middle">{d}</text>{/each}
             {#if data.periodLength}
               <rect x={x(1)} y="18" width={data.periodLength * step - GAP} height="4" rx="2" fill="var(--bloom)" />
-              <text x={x(1)} y="36" class="mark" fill="var(--bloom-soft)">{data.periodLength === 1 ? t("Period 1 day") : t("Period {n} days", { n: data.periodLength })}</text>
+              <text x={x(1)} y="36" class="mark" fill="var(--bloom-t)">{data.periodLength === 1 ? t("Period 1 day") : t("Period {n} days", { n: data.periodLength })}</text>
             {/if}
             {#if ovulation}
-              <path d="M{x(ovulation.day) + step / 2} 15 l5 5 l-5 5 l-5 -5 z" fill="var(--pearl)" />
-              <text x={x(ovulation.day) + step / 2} y="36" class="mark" fill="var(--pearl)" text-anchor={ovulation.day > 28 ? "end" : "middle"}>{ovulation.estimated ? t("Ovulation about day {n}", { n: ovulation.day }) : t("Ovulation day {n}", { n: ovulation.day })}</text>
+              <path d="M{x(ovulation.day) + step / 2} 15 l5 5 l-5 5 l-5 -5 z" fill="var(--pearl-t)" />
+              <text x={x(ovulation.day) + step / 2} y="36" class="mark" fill="var(--pearl-t)" text-anchor={ovulation.day > 28 ? "end" : "middle"}>{ovulation.estimated ? t("Ovulation about day {n}", { n: ovulation.day }) : t("Ovulation day {n}", { n: ovulation.day })}</text>
             {/if}
           </svg>
           <p class="axislbl">{t("Cycle day")}</p>
@@ -67,7 +67,7 @@
                 {#if ovulation}<rect x={x(ovulation.day)} y="0" width={step - GAP} height="18" rx="3" fill="var(--pearl)" opacity="0.14" />{/if}
                 {#each r.share as s, i}
                   <rect x={x(i + 1)} y="1" width={step - GAP} height="16" rx="2.5"
-                    fill={s > 0 ? "var(--iris)" : "rgba(255,255,255,0.07)"} opacity={s > 0 ? 0.25 + 0.75 * s : 1} />
+                    fill={s > 0 ? "var(--iris)" : "rgba(var(--wh), 0.07)"} opacity={s > 0 ? 0.25 + 0.75 * s : 1} />
                 {/each}
               </svg>
             </button>
@@ -99,9 +99,9 @@
   .tick { fill: var(--text-2); font-size: 11px; font-family: var(--font-ui); }
   .mark { font-size: 10.5px; font-family: var(--font-ui); font-weight: 550; }
   .axislbl { margin: 0 0 4px; text-align: center; font-size: 11.5px; color: var(--text-3); }
-  .trow { display: block; width: 100%; min-height: 44px; padding: 6px 4px 6px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,0.07); border-radius: 0; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
+  .trow { display: block; width: 100%; min-height: 44px; padding: 6px 4px 6px; background: none; border: 0; border-top: 1px solid rgba(var(--wh), 0.07); border-radius: 0; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
   .trow:first-of-type { border-top: 0; }
-  .trow.on { background: rgba(255,255,255,0.08); border-radius: 10px; }
+  .trow.on { background: rgba(var(--wh), 0.08); border-radius: 10px; }
   .tname { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 580; margin: 0 2px 3px; }
   .cnt { font-size: 12px; font-weight: 450; color: var(--text-3); white-space: nowrap; }
   .detail { margin: 8px 6px 2px; font-size: 14px; color: var(--text); }

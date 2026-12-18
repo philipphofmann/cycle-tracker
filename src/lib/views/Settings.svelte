@@ -24,6 +24,7 @@
   import NotifySection from "../notify/NotifySection.svelte";
   import TrackingSection from "../settings/TrackingSection.svelte";
   import BackgroundPicker from "../settings/BackgroundPicker.svelte";
+  import { THEMES, parseTheme } from "../ui/theme";
 
   const MIN_PASS = 8;
   const slug = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -215,6 +216,7 @@
   const s = $derived(app.settings);
   const ringStyles = [{ id: "pills", label: "Glass pills" }, { id: "dots", label: "Phase arcs" }] as const;
   const ringStyle = $derived(app.extra<string>("ringStyle") ?? "pills");
+  const themeChoice = $derived(parseTheme(app.extra("theme")));
   const langs: { id: LangSetting; label: string }[] = [{ id: "auto", label: "Automatic" }, { id: "en", label: "English" }, { id: "de", label: "Deutsch" }];
   const hasDays = $derived(Object.keys(app.days).length > 0);
 </script>
@@ -360,6 +362,14 @@
         </div>
       </fieldset>
       <fieldset class="modes ring">
+        <legend class="s-label">{t("Appearance")}</legend>
+        <div class="seg three">
+          {#each THEMES as m}
+            <label class:on={themeChoice === m.id}><input type="radio" name="theme" value={m.id} checked={themeChoice === m.id} onchange={() => app.setExtra("theme", m.id)} /><span>{t(m.label)}</span></label>
+          {/each}
+        </div>
+      </fieldset>
+      <fieldset class="modes ring">
         <legend class="s-label">{t("Background")}</legend>
         <BackgroundPicker />
       </fieldset>
@@ -455,18 +465,18 @@
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .seg.three label { font-size: 14px; padding: 0 4px; text-align: center; }
-  .seg label { position: relative; display: grid; place-items: center; min-height: 46px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); cursor: pointer; font-weight: 600; font-size: 15px; transition: background 0.2s; }
-  .seg label.on { background: var(--bloom); color: var(--ink); border-color: transparent; }
+  .seg label { position: relative; display: grid; place-items: center; min-height: 46px; border-radius: 999px; border: 1px solid rgba(var(--wh), 0.16); cursor: pointer; font-weight: 600; font-size: 15px; transition: background 0.2s; }
+  .seg label.on { background: var(--bloom); color: var(--on-fill); border-color: transparent; }
   .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .seg label:has(:focus-visible) { outline: 2px solid var(--pearl); outline-offset: 3px; }
+  .seg label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
   .modes { margin-bottom: 18px; }
   .rows { display: grid; gap: 12px; }
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; }
   .switch .txt { display: grid; gap: 2px; }
   .switch .l { font-weight: 600; }
   .switch .h { font-size: 13px; color: var(--text-2); }
-  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; transition: background 0.2s; }
-  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: rgba(var(--wh), 0.18); position: relative; cursor: pointer; transition: background 0.2s; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: var(--knob-shadow); transition: transform 0.2s; }
   .switch input:checked { background: var(--iris); }
   .switch input:checked::after { transform: translateX(20px); }
   :global(.danger) { background: linear-gradient(160deg, rgba(255,61,110,0.14), rgba(255,61,110,0.03)); }

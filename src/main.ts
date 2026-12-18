@@ -6,10 +6,14 @@ import App from "./App.svelte";
 import { app } from "./lib/state/app.svelte";
 import { applyBg, storedBg } from "./lib/ui/background";
 import { startBgSync } from "./lib/ui/background.svelte";
+import { applyTheme, storedTheme } from "./lib/ui/theme";
+import { startThemeSync } from "./lib/ui/theme.svelte";
 
 // Apply the last background before mount so the page does not flash the default.
 applyBg(storedBg());
+applyTheme(storedTheme());
 startBgSync();
+startThemeSync();
 
 mount(App, { target: document.getElementById("app")! });
 

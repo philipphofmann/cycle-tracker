@@ -70,7 +70,7 @@
 
 <style>
   .plain { margin: 0; color: var(--text-2); font-size: 14.5px; }
-  .grp + .grp { border-top: 1px solid rgba(255,255,255,0.07); }
+  .grp + .grp { border-top: 1px solid rgba(var(--wh), 0.07); }
   h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 0 4px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
   h3 svg { width: 18px; height: 18px; flex: none; }
   ul { list-style: none; margin: 0; padding: 0; }

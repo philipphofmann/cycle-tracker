@@ -182,41 +182,41 @@
         {@const W = isSel ? pillW + 5 : pillW}
         <g transform="translate({x} {y}) rotate({deg(d) + 90})">
           {#if isSel && dragging}
-            <rect class="collar" x={-L / 2 - 6} y={-W / 2 - 6} width={L + 12} height={W + 12} rx={(W + 12) / 2} fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.5)" stroke-width="1" />
+            <rect class="collar" x={-L / 2 - 6} y={-W / 2 - 6} width={L + 12} height={W + 12} rx={(W + 12) / 2} fill="rgba(var(--wh), 0.18)" stroke="rgba(var(--wh), 0.5)" stroke-width="1" />
           {/if}
           <g class:today-pill={isToday} class:pulse={isToday && pulse}>
             {#if isSel}
               <rect x={-L / 2 - 2} y={-W / 2 - 2} width={L + 4} height={W + 4} rx={(W + 4) / 2} fill={color(d)} filter="url(#cr-glow)" opacity="0.9" />
-              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill={d > today ? "rgba(255,255,255,0.24)" : color(d)} stroke="#fff" stroke-width="2.2" />
+              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill={d > today ? "rgba(var(--wh), 0.24)" : color(d)} stroke="var(--sel-rim)" stroke-width="2.2" />
               <rect x={-L / 2 + 3} y={-W / 2 + 2} width={L - 6} height={W * 0.42} rx={W * 0.21} fill="url(#cr-spec)" />
             {:else if isToday}
-              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill={color(d)} stroke="rgba(255,255,255,0.6)" stroke-width="1.3" />
+              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill={color(d)} stroke="rgba(var(--wh), 0.6)" stroke-width="1.3" />
               <rect x={-L / 2 + 2.5} y={-W / 2 + 1.5} width={L - 5} height={W * 0.42} rx={W * 0.21} fill="url(#cr-spec)" />
             {:else if d < today}
               <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill={color(d)} />
               <rect x={-L / 2 + 2.5} y={-W / 2 + 1.5} width={L - 5} height={W * 0.42} rx={W * 0.21} fill="url(#cr-spec)" />
             {:else}
-              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill="rgba(255,255,255,0.10)" stroke={color(d)} stroke-opacity="0.45" stroke-width="1" />
+              <rect x={-L / 2} y={-W / 2} width={L} height={W} rx={W / 2} fill="rgba(var(--wh), 0.10)" stroke={color(d)} stroke-opacity="0.45" stroke-width="1" />
             {/if}
           </g>
         </g>
         {#if isToday && todayLogged}
           {@const [dx, dy] = pt(d, R - pillW / 2 - 12)}
-          <circle class="dew" class:drop={pulse} cx={dx} cy={dy} r="3.2" fill="#e3d8ff" />
+          <circle class="dew" class:drop={pulse} cx={dx} cy={dy} r="3.2" fill="var(--pearl-t)" />
         {/if}
         {#if logged(d) && !isToday}
           {@const [lx, ly] = pt(d, R - pillW / 2 - 9)}
-          <circle cx={lx} cy={ly} r="1.9" fill="rgba(247,238,248,0.75)" />
+          <circle cx={lx} cy={ly} r="1.9" fill="rgba(var(--tx-rgb), 0.75)" />
         {/if}
       {/each}
       {#if fert && ov !== today && ov !== sel}
         {@const [ox, oy] = pt(ov, R)}
         <circle cx={ox} cy={oy} r="13" fill="#e3d8ff" opacity="0.55" filter="url(#cr-glow)" />
-        <circle cx={ox} cy={oy} r={pillW / 2 + 1} fill="url(#cr-pearl)" />
+        <circle cx={ox} cy={oy} r={pillW / 2 + 1} fill="url(#cr-pearl)" stroke="var(--pearl-line)" stroke-width="1.2" />
       {/if}
     {:else}
       <!-- Phase arcs -->
-      <circle cx={C} cy={C} r={R + 14} fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10" />
+      <circle cx={C} cy={C} r={R + 14} fill="none" stroke="rgba(var(--wh), 0.06)" stroke-width="10" />
       {#each spans as s}
         <path d={arc(s.from, s.to, R + 14, 1.6)} stroke={PHASE_COLOR[s.ph]} stroke-width="10" stroke-linecap="round" fill="none" />
       {/each}
@@ -226,23 +226,23 @@
         <circle cx={ox} cy={oy} r="7.5" fill="url(#cr-pearl)" stroke="var(--ink)" stroke-width="2" />
       {/if}
       <!-- Trail and day dots -->
-      {#if today > 1}<path d={arc(1, today - 0.5, R - 12)} stroke="rgba(247,238,248,0.28)" stroke-width="1.5" fill="none" />{/if}
+      {#if today > 1}<path d={arc(1, today - 0.5, R - 12)} stroke="rgba(var(--tx-rgb), 0.28)" stroke-width="1.5" fill="none" />{/if}
       {#each days as d (d)}
         {@const [x, y] = pt(d, R - 12)}
         {#if d === sel}
-          {#if dragging}<circle class="collar" cx={x} cy={y} r="17" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.4)" stroke-width="1" />{/if}
+          {#if dragging}<circle class="collar" cx={x} cy={y} r="17" fill="rgba(var(--wh), 0.13)" stroke="rgba(var(--wh), 0.4)" stroke-width="1" />{/if}
           <circle cx={x} cy={y} r="13" fill={color(d)} opacity="0.7" filter="url(#cr-glow)" />
-          <circle cx={x} cy={y} r="8" fill="#fff" />
+          <circle cx={x} cy={y} r="8" fill="var(--sel-rim)" />
           <circle cx={x} cy={y} r="4" fill={color(d)} opacity={d > today ? 0.55 : 1} />
         {:else if d === today}
-          <circle cx={x} cy={y} r="6.5" fill={color(d)} stroke="rgba(255,255,255,0.7)" stroke-width="1.4" />
+          <circle cx={x} cy={y} r="6.5" fill={color(d)} stroke="rgba(var(--wh), 0.7)" stroke-width="1.4" />
         {:else}
-          <circle cx={x} cy={y} r={logged(d) ? 3.6 : 2.8} fill={d < today ? (logged(d) ? color(d) : "rgba(247,238,248,0.9)") : "rgba(247,238,248,0.28)"} />
+          <circle cx={x} cy={y} r={logged(d) ? 3.6 : 2.8} fill={d < today ? (logged(d) ? color(d) : "rgba(var(--tx-rgb), 0.9)") : "rgba(var(--tx-rgb), 0.28)"} />
         {/if}
       {/each}
     {/if}
     {#if focusVisible}
-      <circle cx={C} cy={C} r={(style === "pills" ? R : R + 1) + BAND / 2 / scale} fill="none" stroke="var(--pearl)" stroke-width="2" stroke-dasharray="3 5" opacity="0.9" />
+      <circle cx={C} cy={C} r={(style === "pills" ? R : R + 1) + BAND / 2 / scale} fill="none" stroke="var(--focus)" stroke-width="2" stroke-dasharray="3 5" opacity="0.9" />
     {/if}
   </svg>
 
@@ -291,7 +291,7 @@
   .day { font-size: clamp(52px, 16vw, 68px); line-height: 0.95; font-weight: 250; letter-spacing: -0.05em; margin-top: -2px; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); font-size: 12px; font-weight: 560; line-height: 1.3;
+    background: rgba(var(--wh), 0.09); border: 1px solid rgba(var(--wh), 0.16); font-size: 12px; font-weight: 560; line-height: 1.3;
   }
   /* The button takes the pointer inside the ring center. The band keeps the ring edge. A tap here never reaches the band. */
   .pill.tap { position: relative; pointer-events: auto; cursor: pointer; color: inherit; font-family: inherit; touch-action: manipulation; }

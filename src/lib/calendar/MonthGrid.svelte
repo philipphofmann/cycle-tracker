@@ -110,5 +110,5 @@
   .cell.band .n.today::after { inset: 0; }
   .cell.band .n.today.logged::after { inset: -1px; }
   .mark { position: absolute; top: 42px; left: calc(50% - 5px); width: 10px; height: 2px; border-radius: 1px; background: var(--text-2); pointer-events: none; }
-  .ovu { position: absolute; top: -2px; left: calc(50% - 3.5px); width: 7px; height: 7px; background: var(--pearl); transform: rotate(45deg); pointer-events: none; }
+  .ovu { position: absolute; top: -2px; left: calc(50% - 3.5px); width: 7px; height: 7px; background: var(--pearl-t); transform: rotate(45deg); pointer-events: none; }
 </style>

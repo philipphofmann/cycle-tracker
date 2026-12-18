@@ -321,7 +321,7 @@
     display: block; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--glass-edge);
     background: transparent; color: var(--text); font-weight: 600; font-size: 15px; cursor: pointer;
   }
-  .tog.on { background: var(--bloom); border-color: transparent; color: var(--ink); }
+  .tog.on { background: var(--bloom); border-color: transparent; color: var(--on-fill); }
   .hint { margin: 0 4px 12px; font-size: 14px; color: var(--text-2); }
   :global(.legend) { min-height: 36px; display: flex; align-items: center; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 12px; letter-spacing: -0.01em; color: var(--text-2); }
@@ -330,7 +330,7 @@
   .k.logged { width: 10px; height: 10px; border-radius: 50%; background: var(--bloom); }
   .k.pred { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed var(--bloom); }
   .k.band { width: 16px; height: 10px; border-radius: 5px; border: 1px solid var(--iris); background: color-mix(in oklab, var(--iris) 16%, transparent); }
-  .k.ovu { width: 8px; height: 8px; background: var(--pearl); transform: rotate(45deg); margin: 0 1px; }
+  .k.ovu { width: 8px; height: 8px; background: var(--pearl-t); transform: rotate(45deg); margin: 0 1px; }
   .k.mark { width: 10px; height: 2px; border-radius: 1px; background: var(--text-2); }
   .wds { display: grid; grid-template-columns: repeat(7, 1fr); height: 28px; margin-top: 4px; align-items: center; }
   .wds > span { text-align: center; font-size: 12px; font-weight: 500; color: var(--text-2); }

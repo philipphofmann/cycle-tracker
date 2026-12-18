@@ -18,22 +18,24 @@ Features from Clue and other trackers that Ovavis could add. Update the status w
 | Flow and pain chart | Period days of the last 6 cycles in Insights. |
 | Phase explainers | Tap the phase on the ring or "About this phase". |
 
+| Background choices | Aurora, Rosé, Mint, Iris, Dusk, Night. On test.ovavis.com first. |
+| Light mode | Automatic, light or dark. On test.ovavis.com first. |
+| Clue ZIP import | Opens the password protected ZIP directly. On test.ovavis.com first. |
+| Custom reminders | Own title, time and weekdays. Calendar export recommended. On test.ovavis.com first. |
+| Pregnancy week by week | Weeks 4 to 40 with size, development and common experiences. On test.ovavis.com first. |
+| Everything you track | Overview of tags per category in Insights. On test.ovavis.com first. |
+| More optional categories | Sleep duration, supplements, vulva and vagina, urine. On test.ovavis.com first. |
+
 ## Next
 
 | Feature | Notes |
 |---|---|
-| Read the Clue ZIP directly | Clue exports a ZIP with a password. Users must unzip it first now. |
-| Larger touch rows in the cycle chart | Rows are 41 px, under the 44 px target. |
+| iPhone status bar in light mode | The status bar style is black-translucent. Check text contrast on a real iPhone. |
 
 ## Later
 
 | Feature | Notes |
 |---|---|
-| More optional categories | Sleep duration, urine, vulva and vagina, supplements. |
-| Overview of all tracked data | Symptom patterns and trends cover part of it. |
-| Week-by-week pregnancy content | Pregnancy mode shows only the week now. |
-| Custom reminders | Android has period reminders. Calendar reminders work on both. |
-| Light theme | The app is dark only. |
 
 ## Not possible or not planned
 

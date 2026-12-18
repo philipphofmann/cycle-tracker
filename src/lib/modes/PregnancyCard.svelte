@@ -27,7 +27,7 @@
   <Glass class="pc" aria-label={t("Pregnancy")}>
     <div class="row">
       <svg viewBox="0 0 120 120" width="116" height="116" role="img" aria-label={t("{n} percent of the pregnancy", { n: Math.round(info.progress * 100) })}>
-        <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="9" />
+        <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(var(--wh), 0.12)" stroke-width="9" />
         <circle cx="60" cy="60" r={R} fill="none" stroke="var(--bloom-soft)" stroke-width="9" stroke-linecap="round"
           stroke-dasharray={C} stroke-dashoffset={C * (1 - info.progress)} transform="rotate(-90 60 60)" />
         <text x="60" y="58" text-anchor="middle" class="display big">{info.week}</text>
@@ -85,19 +85,19 @@
   .big { font-size: 34px; fill: var(--text); }
   .small { font-size: 12px; fill: var(--text-2); font-family: var(--font-ui); }
   .head { font-size: 20px; font-weight: 680; }
-  .sub { color: var(--bloom-soft); font-weight: 600; margin-top: 2px; }
+  .sub { color: var(--bloom-t); font-weight: 600; margin-top: 2px; }
   .due { margin-top: 8px; color: var(--text); }
   .left { color: var(--text-2); font-size: 14px; }
   .note { margin: 12px 0 0; font-size: 13px; color: var(--text-3); }
-  .wk { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .wk { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(var(--wh), 0.12); }
   .wkhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .wkt { margin: 0; font-size: 20px; font-weight: 620; text-align: center; flex: 1; }
-  .nav { width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: var(--text); display: grid; place-items: center; cursor: pointer; transition: background 0.15s; }
-  .nav:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+  .nav { width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(var(--wh), 0.14); background: rgba(var(--wh), 0.06); color: var(--text); display: grid; place-items: center; cursor: pointer; transition: background 0.15s; }
+  .nav:hover:not(:disabled) { background: rgba(var(--wh), 0.12); }
   .nav:disabled { opacity: 0.35; cursor: default; }
-  .back { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--bloom-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .back { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--bloom-t); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .blk { margin-top: 10px; }
-  .lbl { font-size: 13px; font-weight: 600; color: var(--bloom-soft); }
+  .lbl { font-size: 13px; font-weight: 600; color: var(--bloom-t); }
   .blk p { margin: 2px 0 0; line-height: 1.45; }
   @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
 </style>

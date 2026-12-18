@@ -112,7 +112,7 @@
   .note {
     margin: 0; padding: 10px 14px; border-radius: var(--r-s); font-size: 13px; font-weight: 560;
     display: flex; align-items: center; gap: 10px;
-    background: color-mix(in srgb, var(--apricot) 14%, transparent); border: 1px solid color-mix(in srgb, var(--apricot) 40%, transparent); color: var(--apricot);
+    background: color-mix(in srgb, var(--apricot) 14%, transparent); border: 1px solid color-mix(in srgb, var(--apricot) 40%, transparent); color: var(--apricot-t);
   }
   .note i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--apricot); }
   .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 38px)); justify-content: space-between; gap: 8px; }
@@ -127,8 +127,8 @@
   button.pillcell:active { transform: scale(0.92); }
   .pillcell.past { background: color-mix(in srgb, var(--apricot) 16%, transparent); border-color: transparent; }
   .pillcell.rest { background: none; border: 1px dashed var(--text-3); color: var(--text-3); }
-  .pillcell.taken { background: color-mix(in srgb, var(--mint) 22%, transparent); border-color: transparent; color: var(--mint); font-weight: 650; }
-  .pillcell.missed { background: rgba(255, 61, 110, 0.16); border-color: rgba(255, 61, 110, 0.55); color: var(--bloom-soft); }
+  .pillcell.taken { background: color-mix(in srgb, var(--mint) 22%, transparent); border-color: transparent; color: var(--mint-t); font-weight: 650; }
+  .pillcell.missed { background: rgba(255, 61, 110, 0.16); border-color: rgba(255, 61, 110, 0.55); color: var(--bloom-t); }
   .pillcell.today { border: 2px solid var(--text); color: var(--text); font-weight: 650; }
   .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .actions.pair { flex-wrap: nowrap; gap: 10px; }
@@ -136,7 +136,7 @@
     min-height: 48px; border-radius: var(--r-s); font: inherit; font-size: 14px; padding: 6px 8px; line-height: 1.2; min-width: 0; cursor: pointer;
     border: 1px solid transparent;
   }
-  .act.main { flex: 2; background: var(--bloom); color: var(--ink); font-weight: 600; }
+  .act.main { flex: 2; background: var(--bloom); color: var(--on-fill); font-weight: 600; }
   .act.alt { flex: 1; background: var(--glass-fill-strong); border-color: var(--glass-edge); color: var(--text); font-weight: 500; }
   .act:disabled { background: var(--glass-fill); color: var(--text-3); cursor: default; }
   .actions p { margin: 0; flex: 1; }

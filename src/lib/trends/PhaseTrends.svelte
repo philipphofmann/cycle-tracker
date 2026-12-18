@@ -34,7 +34,7 @@
               {#each TREND_PHASES as p, i}
                 {@const cell = r.cells[p]}
                 {#if cell.rate == null}
-                  <rect x={colX(i) + 2} y={y + 3} width={COL - 4} height={CELL_H} rx="8" fill="none" stroke="rgba(255,255,255,0.1)" />
+                  <rect x={colX(i) + 2} y={y + 3} width={COL - 4} height={CELL_H} rx="8" fill="none" stroke="rgba(var(--wh), 0.1)" />
                   <text x={colX(i) + COL / 2} y={y + 19} class="pct dim" text-anchor="middle">-</text>
                 {:else}
                   <rect x={colX(i) + 2} y={y + 3} width={COL - 4} height={CELL_H} rx="8" fill={PHASE_COLOR[p]} fill-opacity={0.1 + 0.75 * cell.rate} />
@@ -60,7 +60,7 @@
   .tick { fill: var(--text-3); font-size: 10px; font-family: var(--font-ui); }
   .rowlbl { fill: var(--text); font-size: 12px; font-weight: 550; font-family: var(--font-ui); }
   .pct { fill: var(--text); font-size: 12px; font-weight: 600; font-family: var(--font-ui); font-variant-numeric: tabular-nums; text-anchor: middle; }
-  .pct.on { fill: var(--ink); }
+  .pct.on { fill: var(--on-fill); }
   .pct.dim { fill: var(--text-3); font-weight: 400; }
   .sentence { margin: 10px 6px 0; font-size: 14.5px; color: var(--text); }
   .sentence.muted { color: var(--text-2); }

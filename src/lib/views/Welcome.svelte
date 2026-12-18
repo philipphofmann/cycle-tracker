@@ -154,7 +154,7 @@
   header { display: flex; align-items: center; justify-content: space-between; }
   .brand { font-weight: 650; color: var(--text-2); letter-spacing: 0.01em; }
   .dots { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .dots li { width: 28px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.18); transition: background 0.3s; }
+  .dots li { width: 28px; height: 6px; border-radius: 3px; background: rgba(var(--wh), 0.18); transition: background 0.3s; }
   .dots li.past { background: var(--iris); }
   .dots li.on { background: var(--bloom-soft); }
   .step { display: grid; gap: 16px; align-content: start; flex: 1; animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }

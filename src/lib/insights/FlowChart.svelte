@@ -66,11 +66,11 @@
   .head { font-size: 11.5px; color: var(--text-3); text-align: center; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
   .row { margin-top: 4px; }
   .lab { font-size: 12px; color: var(--text-3); white-space: nowrap; text-align: left; }
-  .cell { position: relative; display: grid; place-items: center; width: 100%; height: 34px; align-self: center; margin: 0; padding: 0; border: 0; border-radius: 10px; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--bloom) calc(var(--a) * 100%), rgba(255,255,255,0.06)); }
-  .cell.empty { background: rgba(255,255,255,0.05); }
+  .cell { position: relative; display: grid; place-items: center; width: 100%; height: 34px; align-self: center; margin: 0; padding: 0; border: 0; border-radius: 10px; cursor: pointer; color: var(--on-fill); background: color-mix(in srgb, var(--bloom) calc(var(--a) * 100%), rgba(var(--wh), 0.06)); }
+  .cell.empty { background: rgba(var(--wh), 0.05); }
   .cell:active { transform: scale(0.94); }
   .cell.on { outline: 2px solid var(--text); outline-offset: 1px; }
-  .cell:focus-visible { outline: 2px solid var(--iris); outline-offset: 1px; }
+  .cell:focus-visible { outline: 2px solid var(--iris-t); outline-offset: 1px; }
   .pain { display: flex; gap: 2px; }
   .pain i, .dots i { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(20,10,30,0.55); display: block; }
   .readout { margin-top: 10px; }
@@ -79,7 +79,7 @@
   .r2 { font-size: 12px; color: var(--text-2); }
   .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 10px 4px 2px; font-size: 12.5px; color: var(--text-2); }
   .steps { display: inline-flex; gap: 2px; }
-  .steps i { width: 14px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--bloom) calc(var(--a) * 100%), rgba(255,255,255,0.06)); }
+  .steps i { width: 14px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--bloom) calc(var(--a) * 100%), rgba(var(--wh), 0.06)); }
   .dots { display: inline-flex; gap: 2px; margin-left: 6px; }
   .note { margin: 10px 4px 0; font-size: 14px; color: var(--text-2); }
   @media (prefers-reduced-motion: reduce) { .cell:active { transform: none; } }

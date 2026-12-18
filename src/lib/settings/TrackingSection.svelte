@@ -55,13 +55,13 @@
   .ts-name { flex: 1; min-width: 0; }
   .ts-sw {
     flex: none; position: relative; width: 46px; height: 28px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14); transition: background 0.2s;
+    background: rgba(var(--wh), 0.14); transition: background 0.2s;
   }
   .ts-sw::after {
     content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
     background: var(--text); transition: transform 0.2s;
   }
   .ts-sw.on { background: var(--mint); }
-  .ts-sw.on::after { transform: translateX(18px); background: var(--ink); }
+  .ts-sw.on::after { transform: translateX(18px); background: var(--on-fill); }
   @media (prefers-reduced-motion: reduce) { .ts-sw, .ts-sw::after { transition: none; } }
 </style>

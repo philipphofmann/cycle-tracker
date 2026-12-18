@@ -29,13 +29,13 @@
 
 <style>
   nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 14px); width: min(92vw, 420px); z-index: 10; }
-  nav :global(.glass) { background: linear-gradient(160deg, rgba(60,40,80,0.55), rgba(30,18,44,0.7)); }
+  nav :global(.glass) { background: var(--bar-bg); }
   .row { display: grid; grid-template-columns: repeat(4, 1fr); }
   button {
     display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px;
     background: none; border: 0; border-radius: 999px; color: var(--text-3); cursor: pointer;
     font-size: 11.5px; font-weight: 560; transition: color 0.2s, background 0.25s;
   }
-  button.on { color: var(--text); background: rgba(255,255,255,0.12); }
+  button.on { color: var(--text); background: rgba(var(--wh), 0.12); }
   svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 </style>

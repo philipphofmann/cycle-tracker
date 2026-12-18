@@ -136,11 +136,11 @@
 </div>
 
 <style>
-  .cr { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .cr { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(var(--wh), 0.1); }
   .cr-h { margin: 0; font-size: 16px; font-weight: 650; }
-  .cr-warn { color: var(--apricot); font-weight: 560; }
+  .cr-warn { color: var(--apricot-t); font-weight: 560; }
   .cr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .cr-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 10px 6px 6px 14px; border-radius: var(--r-s); background: rgba(10, 4, 18, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .cr-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 10px 6px 6px 14px; border-radius: var(--r-s); background: var(--field-2); border: 1px solid rgba(var(--wh), 0.1); }
   .cr-item.off .cr-text { opacity: 0.55; }
   .cr-text { display: grid; min-width: 0; flex: 1 1 100%; }
   .cr-acts { display: flex; margin-left: auto; }
@@ -154,7 +154,7 @@
     flex: 1; min-width: 0; min-height: 44px; border-radius: var(--r-s); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600;
     background: var(--glass-fill); border: 1px solid var(--glass-edge); color: var(--text-2);
   }
-  .cr-day[aria-pressed="true"] { background: var(--iris); border-color: transparent; color: var(--ink); }
-  .cr-day:focus-visible { outline: 2px solid var(--pearl); outline-offset: 2px; }
+  .cr-day[aria-pressed="true"] { background: var(--iris); border-color: transparent; color: var(--on-fill); }
+  .cr-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) { .cr-day { transition: background 0.2s; } }
 </style>

@@ -161,6 +161,8 @@
   .bar {
     position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
     padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: rgba(23, 13, 34, 0.94); color: var(--text);
+    /* The bar stays dark in both themes. The page below is always a white sheet. */
+    --text: #f7eef8; --text-2: rgba(247, 238, 248, 0.68); --glass-fill-strong: rgba(255, 255, 255, 0.13); --glass-edge: rgba(255, 255, 255, 0.22); --focus: #e3d8ff;
     -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
   }
   .seg { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }

@@ -27,6 +27,10 @@
     if (DEMO && app.status === "unlocked") {
       const mode = q.get("mode");
       if (mode) await app.updateSettings({ mode: mode as typeof app.settings.mode });
+      const th = q.get("theme");
+      if (th) await app.setExtra("theme", th);
+      const bgq = q.get("bg");
+      if (bgq) await app.setExtra("bg", bgq);
       const ring = q.get("ring");
       if (ring) await app.setExtra("ringStyle", ring);
       if (q.has("pill")) await app.setExtra("pill", { enabled: true, type: "21+7", start: addDays(app.today, -9), time: "08:00" });
@@ -100,13 +104,13 @@
   }
   .update button {
     min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
-    background: var(--bloom); color: var(--ink); font-weight: 600; font-size: 14px;
+    background: var(--bloom); color: var(--on-fill); font-weight: 600; font-size: 14px;
   }
   .test-badge {
     position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
     top: calc(var(--safe-top) + 4px); padding: 4px 12px; border-radius: 999px;
     background: color-mix(in oklab, var(--apricot) 22%, var(--ink)); border: 1px solid color-mix(in oklab, var(--apricot) 50%, transparent);
-    color: var(--apricot); font-size: 11.5px; font-weight: 600; white-space: nowrap; pointer-events: none;
+    color: var(--apricot-t); font-size: 11.5px; font-weight: 600; white-space: nowrap; pointer-events: none;
   }
   main {
     min-height: 100dvh;

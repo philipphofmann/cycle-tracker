@@ -107,11 +107,11 @@
   .types legend { padding: 0; margin-bottom: 6px; }
   .opt {
     display: grid; grid-template-columns: 1fr; gap: 2px; min-height: 52px; padding: 10px 14px; cursor: pointer; position: relative;
-    border-radius: var(--r-s); border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(10, 4, 18, 0.25);
+    border-radius: var(--r-s); border: 1px solid rgba(var(--wh), 0.16); background: var(--field-3);
   }
-  .opt.on { border-color: var(--pearl); background: rgba(227, 216, 255, 0.1); }
+  .opt.on { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 10%, transparent); }
   .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .opt:has(input:focus-visible) { outline: 2px solid var(--pearl); outline-offset: 2px; }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .t { font-weight: 620; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
