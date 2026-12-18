@@ -10,6 +10,8 @@ The depth follows the rustyex icon. The shapes are shallow extrusions with a sma
 |---|---|
 | `app-icon.png` | 1024 px master render of the inlay concept. The background fills the full square. |
 | `app-icon-maskable.png` | 1024 px master with the mark at scale 0.9. The mark stays inside the safe zone of 80 percent. |
+| `ovavis_lockup.svg` | Icon and wordmark for light backgrounds. The README uses it. |
+| `ovavis_lockup_dark.svg` | Icon and wordmark for dark backgrounds. |
 | `source/mark.html` | three.js scene that renders the icon. Its header comment holds the render command. |
 | `source/concepts.js` | Geometry for the concepts. The scene and the favicon script read it. |
 | `source/favicon.cjs` | Script that writes the flat favicon from the inlay geometry. |
@@ -82,6 +84,12 @@ magick identify -format '%f %wx%h opaque=%[opaque]\n' public/icons/*.png
 To render another concept, set `c` in the URL, for example `c=ribbon`.
 
 The URL parameter `v` sets the depth. `v=a` is the default and the flattest. `v=b` has a softer bevel. `v=c` has a wide bevel.
+
+## Lockups
+
+The lockup is the app icon next to the word "Ovavis". The icon is a 256 px copy of `app-icon.png`, embedded as base64 with rounded corners. The word is set in Geist SemiBold at weight 600 and converted to paths, so GitHub shows it without the font. The ink is #16201B on light backgrounds and #F4F2F7 on dark backgrounds.
+
+To change the word, instantiate the variable font from `@fontsource-variable/geist` at weight 600 with fontTools. Draw each glyph with `SVGPathPen` and replace the path in both SVG files.
 
 ## Edit the favicon
 
