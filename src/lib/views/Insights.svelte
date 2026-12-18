@@ -5,6 +5,7 @@
   import HealthNotes from "../health/HealthNotes.svelte";
   import SymptomPatterns from "../patterns/SymptomPatterns.svelte";
   import PhaseTrends from "../trends/PhaseTrends.svelte";
+  import FlowChart from "../insights/FlowChart.svelte";
   import { PHASE_COLOR } from "../ui/phase";
   import { t, fmtDay } from "../i18n/index.svelte";
   import { tagLabel } from "../core/tags";
@@ -231,6 +232,7 @@
       </Glass>
     {/if}
   </section>
+  <FlowChart />
   <section class="notes"><HealthNotes /></section>
 {/if}
 

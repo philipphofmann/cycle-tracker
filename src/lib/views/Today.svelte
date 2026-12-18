@@ -9,17 +9,22 @@
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR, PHASE_LABEL } from "../ui/phase";
   import PillCard from "../pill/PillCard.svelte";
+  import ContraceptionCard from "../contraception/ContraceptionCard.svelte";
   import ForecastCard from "../forecast/ForecastCard.svelte";
   import ConceiveCard from "../modes/ConceiveCard.svelte";
   import PregnancyCard from "../modes/PregnancyCard.svelte";
   import { forecast, forecastLabel } from "../forecast/forecast";
   import { chanceOf, chanceWord, periodLine } from "../home/lines";
+  import PhaseExplainer from "../phases/PhaseExplainer.svelte";
+  import { explainerFor } from "../phases/explain";
 
   /** The day the screen shows. It starts at today. */
   let selected = $state<ISODate>(app.today);
   let stripStart = $state<ISODate>(addDays(app.today, -3));
 
   const week = $derived(Array.from({ length: 7 }, (_, i) => addDays(stripStart, i)));
+  /** True while the phase explainer sheet is open. */
+  let explaining = $state(false);
   const pregnant = $derived(app.settings.mode === "pregnancy" && !!app.extra("pregnancy"));
   const isToday = $derived(selected === app.today);
   const future = $derived(selected > app.today);
@@ -118,7 +123,7 @@
   <section class="hero preg"><PregnancyCard /></section>
 {:else}
   <section class="hero">
-    <CycleRing {selected} onselect={select} />
+    <CycleRing {selected} onselect={select} onexplain={() => (explaining = true)} />
   </section>
 {/if}
 
@@ -133,6 +138,7 @@
         <span class="ph"><i style:background={PHASE_COLOR[info.phase]} style:color={PHASE_COLOR[info.phase]}></i>{PHASE_LABEL[info.phase]}</span>
         <span class="aside">{periodLine(info)}</span>
       </div>
+      {#if explainerFor(info.phase)}<button class="about" onclick={() => (explaining = true)} aria-haspopup="dialog">{t("About this phase")}</button>{/if}
       {#if showFertility}
         <div class="row"><span class="k">{t("Fertility chance")}</span><span class="v">{chanceWord(chanceOf(info.phase))}</span></div>
       {/if}
@@ -160,11 +166,14 @@
     {:else}
       <p class="empty">{t("Nothing logged")}</p>
     {/if}
+    {#if !pregnant && explainerFor(info.phase)}<button class="about" onclick={() => (explaining = true)} aria-haspopup="dialog">{t("About this phase")}</button>{/if}
     <button class="log" onclick={() => (app.editing = selected)}>{buttonText}</button>
   {/if}
   </div>
 </Glass>
 </div>
+
+{#if explaining && !pregnant}<PhaseExplainer phase={info.phase} onclose={() => (explaining = false)} />{/if}
 
 {#if banner}
   <button class="nudge" class:period={banner.kind === "period"} onclick={() => banner.kind === "backup" ? app.openYou("backup") : (app.editing = app.today)}><i></i>{banner.text}</button>
@@ -174,6 +183,7 @@
   {#if app.settings.mode === "conceive"}<ConceiveCard />{/if}
   <ForecastCard />
   <PillCard />
+  <ContraceptionCard />
 </div>
 
 <style>
@@ -227,6 +237,7 @@
   .lv i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.28); }
   .lv i.on { background: var(--text); }
   .note { margin: 0; color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .about { justify-self: start; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 14px; font-weight: 560; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .log {
     min-height: 44px; border-radius: 999px; cursor: pointer; font-weight: 650; font-size: 16px;
     border: 1px solid var(--glass-edge); background: var(--glass-fill-strong); color: var(--text);

@@ -2,7 +2,7 @@
 
 Features from Clue and other trackers that Ovavis could add. Update the status when a feature ships. Compared with Clue on 2026-12-18.
 
-## In progress
+## Shipped
 
 | Feature | Notes |
 |---|---|
@@ -11,14 +11,19 @@ Features from Clue and other trackers that Ovavis could add. Update the status w
 | Tracking options | Choose which categories the log sheet shows. |
 | New optional categories | Period products, skin, mind, ailments. Hidden by default. |
 | German translation | Follows the phone language. Switch under You. |
+| Drag the home ring through days | Day card shows logs or predictions for the selected day. |
+| Gestures | Swipe days in the log sheet and day card, scrub the cycle chart, swipe months, hold a calendar day, drag to mark a period. |
+| Import guide | Steps for Clue, Flo, drip and Mensinator on Welcome, in You and on the website. |
+| Birth control tracking | IUD, implant, ring, patch, injection with a home card and reminders. On test.ovavis.com first. |
+| Flow and pain chart | Period days of the last 6 cycles in Insights. On test.ovavis.com first. |
+| Phase explainers | Tap the phase on the ring or "About this phase". On test.ovavis.com first. |
 
 ## Next
 
 | Feature | Notes |
 |---|---|
-| Birth control logging | IUD, ring, patch, injection. The pill tracker exists. |
-| Flow and cramps chart over the cycle | New chart in Insights. |
-| Short explainer texts per phase | Works offline. No articles from a server. |
+| Read the Clue ZIP directly | Clue exports a ZIP with a password. Users must unzip it first now. |
+| Larger touch rows in the cycle chart | Rows are 41 px, under the 44 px target. |
 
 ## Later
 

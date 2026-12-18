@@ -236,4 +236,13 @@ export const insights: Record<string, string> = {
   "{n} days changed": "{n} Tage geändert",
   "Created from self-tracked data. Cycle lengths come from logged bleeding days. It does not replace a medical assessment.":
     "Erstellt aus selbst erfassten Daten. Die Zykluslängen ergeben sich aus den eingetragenen Blutungstagen. Der Bericht ersetzt keine ärztliche Beurteilung.",
+
+  // Flow chart
+  "Flow and pain": "Blutung und Schmerz",
+  "Pain {level}": "Schmerz {level}",
+  "No flow logged": "Keine Blutung eingetragen",
+  "Cycle from {date}": "Zyklus ab {date}",
+  "Spotting to heavy": "Schmierblutung bis stark",
+  "Dots show pain": "Punkte zeigen Schmerz",
+  "Your heaviest day is usually day {n}.": "Dein stärkster Tag ist meist Tag {n}.",
 };

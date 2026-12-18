@@ -133,7 +133,7 @@
   .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .actions.pair { flex-wrap: nowrap; gap: 10px; }
   .act {
-    min-height: 48px; border-radius: var(--r-s); font: inherit; font-size: 14px; padding: 0 8px; white-space: nowrap; cursor: pointer;
+    min-height: 48px; border-radius: var(--r-s); font: inherit; font-size: 14px; padding: 6px 8px; line-height: 1.2; min-width: 0; cursor: pointer;
     border: 1px solid transparent;
   }
   .act.main { flex: 2; background: var(--bloom); color: var(--ink); font-weight: 600; }

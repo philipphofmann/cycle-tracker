@@ -12,7 +12,7 @@ export function demoEntries(): DayEntry[] {
   const flows: Flow[] = ["medium", "heavy", "heavy", "medium", "light"];
   const pick = <T,>(a: T[], i: number) => a[i % a.length];
   for (let c = 0; c <= lens.length; c++) {
-    flows.forEach((flow, i) => out.push({ date: addDays(start, i), flow, tags: i < 2 ? ["pain.cramps", pick(["mood.sensitive", "energy.low"], c)] : [], updatedAt: 0 }));
+    flows.forEach((flow, i) => out.push({ date: addDays(start, i), flow, tags: i < 2 ? ["pain.cramps", pick(["mood.sensitive", "energy.low"], c)] : [], intensity: i < 2 ? { "pain.cramps": ((c + i) % 3 + 1) as 1 | 2 | 3 } : undefined, updatedAt: 0 }));
     out.push({ date: addDays(start, 13), tags: ["discharge.egg_white", "sex.high_drive", "pain.ovulation"], updatedAt: 0 });
     out.push({ date: addDays(start, 12), tags: ["body.bloating"], updatedAt: 0 });
     out.push({ date: addDays(start, 14), tags: ["energy.low"], updatedAt: 0 });

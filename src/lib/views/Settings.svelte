@@ -14,6 +14,7 @@
   import InstallHint from "../settings/InstallHint.svelte";
   import "../settings/form.css";
   import PillSetup from "../pill/PillSetup.svelte";
+  import ContraceptionSetup from "../contraception/ContraceptionSetup.svelte";
   import PregnancySetup from "../modes/PregnancySetup.svelte";
   import { PasskeyUnsupported } from "../core/passkey";
   import ImportGuide from "../import/ImportGuide.svelte";
@@ -344,6 +345,7 @@
     <div class="extras">
       <TrackingSection />
       <PillSetup />
+      <ContraceptionSetup />
       {#if app.settings.mode === "pregnancy"}<PregnancySetup />{/if}
     </div>
   </section>

@@ -1,6 +1,7 @@
 // The reminder plan. The page writes it. The service worker reads it and shows the notifications.
 import { addDays, diffDays, today as localToday, type ISODate } from "../core/dates";
 import { clearAll, readPlan, readShown, writePlan, type PlanItem } from "./db";
+import { EXTRA_KEY, parseConfig, reminderDates } from "../contraception/contraception";
 
 export type { PlanItem } from "./db";
 
@@ -22,6 +23,8 @@ export const MAX_LATE_DAYS = 1;
 interface Source {
   predictions: { start: ISODate }[];
   settings: { reminderLeadDays: number };
+  /** Feature data. The birth control setting adds dated reminders with the same neutral text. */
+  extras?: Record<string, unknown>;
 }
 
 /** One reminder per predicted period, lead days before the start. Dates before from are skipped. */
@@ -50,7 +53,14 @@ export function dueItems(plan: PlanItem[], shown: Set<ISODate>, now: ISODate): P
 
 /** Rewrites the stored plan from app state. Call it after data or settings change. */
 export async function syncPlan(source: Source, now: ISODate = localToday()): Promise<PlanItem[]> {
-  const plan = buildPlan(source.predictions, source.settings.reminderLeadDays, now, planText());
+  const text = planText();
+  const plan = buildPlan(source.predictions, source.settings.reminderLeadDays, now, text);
+  // The plan has one item per date. A birth control reminder on a date that already has one adds nothing.
+  const taken = new Set(plan.map((i) => i.date));
+  for (const date of reminderDates(parseConfig(source.extras?.[EXTRA_KEY]), now)) {
+    if (!taken.has(date)) { taken.add(date); plan.push({ date, title: text.title, body: text.body }); }
+  }
+  plan.sort((a, b) => a.date.localeCompare(b.date));
   await writePlan(plan, addDays(now, -30));
   return plan;
 }

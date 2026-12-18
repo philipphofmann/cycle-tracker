@@ -18,8 +18,9 @@
   import { PHASE_COLOR, PHASE_LABEL } from "./phase";
   import { dateToDay, dayToDate, inBand, pointerToDay, scrubDay, stepDay } from "../home/scrub";
   import { periodLine } from "../home/lines";
+  import { explainerFor } from "../phases/explain";
 
-  let { selected, onselect }: { selected: ISODate; onselect: (date: ISODate) => void } = $props();
+  let { selected, onselect, onexplain }: { selected: ISODate; onselect: (date: ISODate) => void; onexplain?: () => void } = $props();
 
   const SIZE = 320, C = SIZE / 2, R = 124;
   const VIEW = SIZE + 28;
@@ -264,7 +265,11 @@
       <div class="lbl">{future ? t("Predicted") : t("Cycle day")}</div>
       <div class="day display">{selInfo.cycleDay}</div>
     {/if}
-    <div class="pill"><i style:background={PHASE_COLOR[selInfo.phase]}></i><span>{PHASE_LABEL[selInfo.phase]}</span></div>
+    {#if onexplain && explainerFor(selInfo.phase)}
+      <button class="pill tap" onclick={onexplain} aria-haspopup="dialog" aria-label={t("About this phase, {phase}", { phase: PHASE_LABEL[selInfo.phase] })}><i style:background={PHASE_COLOR[selInfo.phase]}></i><span>{PHASE_LABEL[selInfo.phase]}</span></button>
+    {:else}
+      <div class="pill"><i style:background={PHASE_COLOR[selInfo.phase]}></i><span>{PHASE_LABEL[selInfo.phase]}</span></div>
+    {/if}
     <div class="line">{line}</div>
   </div>
 </div>
@@ -288,6 +293,10 @@
     display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: 999px;
     background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); font-size: 12px; font-weight: 560; line-height: 1.3;
   }
+  /* The button takes the pointer inside the ring center. The band keeps the ring edge. A tap here never reaches the band. */
+  .pill.tap { position: relative; pointer-events: auto; cursor: pointer; color: inherit; font-family: inherit; touch-action: manipulation; }
+  .pill.tap::after { content: ""; position: absolute; inset: -9px -6px; }
+  .pill.tap:active { transform: scale(0.97); }
   .pill i { flex: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 6px currentColor; color: var(--phase); }
   .pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .line { color: var(--text-2); font-size: 13px; font-weight: 450; line-height: 1.25; }
