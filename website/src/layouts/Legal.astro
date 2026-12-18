@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  lang: 'de' | 'en';
+  updated: string;
+  description: string;
+  /** Path of the page in the other language. */
+  other: string;
+}
+
+const { title, lang, updated, description, other } = Astro.props;
+const de = lang === 'de';
+const date = new Date(updated).toLocaleDateString(de ? 'de-DE' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | Ovavis</title>
+  <meta name="description" content={description} />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+  <header class="legal-top wrap">
+    <a class="brand" href="/"><img src="/app-icon.png" alt="" width="28" height="28" />Ovavis</a>
+    <a href={other} hreflang={de ? 'en' : 'de'}>{de ? 'English' : 'Deutsch'}</a>
+  </header>
+  <main class="legal wrap">
+    <h1>{title}</h1>
+    <p class="stand">{de ? 'Stand' : 'Last updated'}: {date}</p>
+    {de
+      ? <p class="note" lang="en">An English translation is at <a href={other}>{other}</a>. The German version is the binding one.</p>
+      : <p class="note">This is a translation of the German page at <a href={other}>{other}</a>. The German version is the binding one.</p>}
+    <slot />
+  </main>
+  <footer class="legal-foot wrap">
+    <a href="/">Ovavis</a>
+    <a href={de ? '/impressum' : '/imprint'}>{de ? 'Impressum' : 'Imprint'}</a>
+    <a href={de ? '/datenschutz' : '/privacy'}>{de ? 'Datenschutz' : 'Privacy'}</a>
+  </footer>
+</body>
+</html>
+
+<style is:global>
+  .legal-top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.5rem; color: var(--ink-faint); font-size: .9375rem; }
+  .legal-top a { color: var(--ink-soft); text-underline-offset: 3px; }
+  .legal-top .brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .legal-top .brand img { border-radius: 7px; }
+  .legal { max-width: 70ch; padding-block: 2rem 4rem; color: var(--ink-soft); font-size: 1rem; line-height: 1.7; }
+  .legal h1 { margin: 0; color: var(--ink); font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; }
+  .legal .stand { margin: .75rem 0 2rem; color: var(--ink-faint); font-size: .875rem; }
+  .legal .note { padding: .75rem 1rem; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); border-radius: 14px; background: var(--card); font-size: .875rem; }
+  .legal h2 { margin: 2.25rem 0 .6rem; color: var(--ink); font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+  .legal p, .legal ul { margin: 0 0 .9rem; }
+  .legal ul { padding-left: 1.25rem; }
+  .legal li { margin: .25rem 0; }
+  .legal address { margin: 0 0 .9rem; padding: .9rem 1.1rem; border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); border-radius: 14px; background: var(--card); color: var(--ink); font-style: normal; font-size: .9375rem; line-height: 1.55; }
+  .legal a { color: var(--ink); text-underline-offset: 3px; }
+  .legal code { font-size: .85em; }
+  .legal-foot { display: flex; flex-wrap: wrap; gap: 1.5rem; padding-block: 2rem 3rem; border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); color: var(--ink-faint); font-size: .9375rem; }
+  .legal-foot a { color: var(--ink-soft); text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+  .legal-foot a:hover { color: var(--ink); }
+</style>
