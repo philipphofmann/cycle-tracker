@@ -283,7 +283,7 @@
   }
   .band.dragging { cursor: grabbing; }
   .center {
-    position: absolute; inset: 0; margin: auto; width: min(150px, 52%); height: fit-content;
+    position: absolute; inset: 0; margin: auto; width: min(196px, 64%); height: fit-content;
     display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none;
     font-variant-numeric: tabular-nums;
   }
