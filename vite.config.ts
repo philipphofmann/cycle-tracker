@@ -3,8 +3,8 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { VitePWA } from "vite-plugin-pwa";
 
-// The working name lives here and in src/lib/brand.ts until the app has a real name.
-const NAME = "Cycle";
+// The app name also appears in src/lib/brand.ts and index.html.
+const NAME = "Ovavis";
 
 export default defineConfig({
   // Shown in About, so a tester can see which build runs.

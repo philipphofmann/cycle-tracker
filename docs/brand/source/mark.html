@@ -5,19 +5,19 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <script type="module">
-// Cycle app icon. A flat satin ring and bead over the plum night background. The background fills the full square.
+// Ovavis app icon. A flat satin ring with a bloom V over the plum night background. The background fills the full square.
 // The depth follows the rustyex icon: shallow extruded shapes, a small bevel, satin material, soft short shadow.
-// Usage: mark.html?c=orbit|crescent|arc&size=1024&scale=1&v=a|b|c
+// Usage: mark.html?c=inlay|inlayFold|crown|ribbon|orbit&size=1024&scale=1&v=a|b|c. The default concept is inlay.
 // scale shrinks the mark around the center. Use scale=0.9 for the maskable icon.
 // v sets the depth. a is the flattest, b has a soft bevel and a pillow bead, c has a wide bevel and a low dome bead. The default is a.
 // This file loads three.js from a CDN. That is allowed only here. The app never loads it.
 // Render: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --enable-unsafe-swiftshader --use-angle=swiftshader
-//   --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --user-data-dir=/tmp/cycle-icon-chrome
+//   --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --user-data-dir=/tmp/ovavis-icon-chrome
 //   --virtual-time-budget=20000 --window-size=1024,1024 --screenshot=icon-1024.png "file:///ABS/PATH/mark.html?c=orbit&size=1024"
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const q=new URLSearchParams(location.search);
-const cn=q.get('c')||'orbit', size=+(q.get('size')||1024), G=+(q.get('scale')||1), con=window.CONCEPTS[cn];
+const cn=q.get('c')||'inlay', size=+(q.get('size')||1024), G=+(q.get('scale')||1), con=window.CONCEPTS[cn];
 // Tokens from src/app.css.
 const INK='#170d22', INK2='#24142f', BLOOM='#ff3d6e', BLOOM_SOFT='#ff8fab', IRIS='#8f7bff', PEARL='#e3d8ff';
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
@@ -44,7 +44,8 @@ const V={a:{ring:{d:0.9,b:0.3},bead:{d:1.0,bt:0.35,bs:0.04},shadow:0.30},
          b:{ring:{d:0.9,b:0.55},bead:{d:0.6,bt:0.9,bs:0.24},shadow:0.34},
          c:{ring:{d:0.8,b:0.9},bead:{d:0.2,bt:1.7,bs:0.85},shadow:0.38}}[q.get('v')||'a'];
 // Background: plum night with two soft color fields, like the aurora behind the glass in the app.
-const bx=0.5+(con.bead.x-50)/100*G, by=0.5+(con.bead.y-50)/100*G;
+// A third bloom field sits behind the bead. Without a bead it sits at 62 30, behind the right arm of the V.
+const bx=0.5+((con.bead||{x:62}).x-50)/100*G, by=0.5+((con.bead||{y:30}).y-50)/100*G;
 const bgTex=canvasTex((k,S)=>{
   const g=k.createLinearGradient(0,0,0,S);g.addColorStop(0,INK2);g.addColorStop(0.55,INK);g.addColorStop(1,'#110919');k.fillStyle=g;k.fillRect(0,0,S,S);
   glow(k,S,0.26,0.80,0.52,BLOOM,'3d');
@@ -64,16 +65,36 @@ const beadMat=new THREE.MeshPhysicalMaterial({map:gradTex([[0,BLOOM_SOFT],[0.62,
 const r=con.ring, bv=V.ring.b*G;
 let shape;
 if(r.kind==='arc')shape=toShape(GEO.arc(r.cx,r.cy,r.ro,r.ri,r.a0,r.a1));
+else if(r.kind==='cut'){shape=GEO.cutRing(r.cx,r.cy,r.ro,r.ri,GEO.vee2(...r.v)).map(toShape);}
 else{shape=toShape(GEO.circle(r.cx,r.cy,r.ro));shape.holes.push(toPath(GEO.circle(r.hx,r.hy,r.ri).reverse()));}
 const rg=new THREE.ExtrudeGeometry(shape,{depth:V.ring.d*G,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:8,curveSegments:96});planarUV(rg);
 const ring=new THREE.Mesh(rg,ringMat);ring.position.z=bv;ring.castShadow=true;ring.receiveShadow=true;scene.add(ring);
 
+// Parts: extra letter strokes. accent and deep are two bloom satins, any other role uses the ring material.
+// flush parts sit level with the ring, the others rest on top of it.
+const accentMat=new THREE.MeshPhysicalMaterial({map:gradTex([[0,BLOOM_SOFT],[0.55,BLOOM],[1,'#c8204f']],0.28),metalness:0.5,roughness:0.38,envMapIntensity:0.8,emissive:BLOOM,emissiveIntensity:0.08});
+const deepMat=new THREE.MeshPhysicalMaterial({map:gradTex([[0,'#e83a68'],[0.6,'#b81b48'],[1,'#8e1238']],0.18),metalness:0.5,roughness:0.42,envMapIntensity:0.8});
+const ringTop=bv+V.ring.d*G+bv;
+(con.parts||[]).forEach(pt=>{
+  let pts=pt.vee?GEO.vee(...pt.vee):pt.vee2?GEO.vee2(...pt.vee2):pt.pts;
+  // side splits the shape at the line from the inner notch to the tip, so each arm gets its own material.
+  if(pt.side){const raw=pt.vee2?GEO.vee2(...pt.vee2.slice(0,7)):GEO.vee(...pt.vee),n=raw[4],t=raw[1],dx=t[0]-n[0],dy=t[1]-n[1];
+    const p0=[n[0]-dx*5,n[1]-dy*5],p1=[t[0]+dx*5,t[1]+dy*5];
+    pts=GEO.clip(pts,pt.side==='L'?[[-200,p0[1]],[p0[0],p0[1]],[p1[0],p1[1]],[-200,p1[1]]]:[[p0[0],p0[1]],[300,p0[1]],[300,p1[1]],[p1[0],p1[1]]]);}
+  if(pt.perp)pts=GEO.perpCut(pts,pt.vee2||pt.vee,pt.perp);
+  if(pt.clipR)pts=GEO.clip(pts,GEO.circle(50,50,pt.clipR,256));
+  const g=new THREE.ExtrudeGeometry(toShape(pts),{depth:V.ring.d*G,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:8,curveSegments:48});planarUV(g);
+  const mat={accent:accentMat,deep:deepMat}[pt.role]||ringMat;
+  const m=new THREE.Mesh(g,mat);
+  m.position.z=pt.flush?bv+0.12:bv+ringTop;
+  m.castShadow=true;m.receiveShadow=true;scene.add(m);});
+
 // Bead: a flat disc with a soft bevel. It lies on the ring. Its gradient is local, so the texture follows the bead.
-const b=con.bead, bt=V.bead.bt*G, bs=V.bead.bs*b.r*G;
+if(con.bead){const b=con.bead, bt=V.bead.bt*G, bs=V.bead.bs*b.r*G;
 const bpts=b.kind==='bead'?GEO.circle(b.x,b.y,b.r):GEO.drop(b.x,b.y,b.r,b.rot);
 const dg=new THREE.ExtrudeGeometry(toShape(bpts),{depth:V.bead.d*G,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelOffset:-bs,bevelSegments:12,curveSegments:96});
 {const [cx,cy]=P([b.x,b.y]),p=dg.attributes.position,uv=dg.attributes.uv,k=2.4*b.r*G;for(let i=0;i<p.count;i++)uv.setXY(i,0.5+(p.getX(i)-cx)/k,0.5+(p.getY(i)-cy)/k);}
-const bead=new THREE.Mesh(dg,beadMat);bead.position.z=(V.ring.d+2*V.ring.b)*G+bt;bead.castShadow=true;scene.add(bead);
+const bead=new THREE.Mesh(dg,beadMat);bead.position.z=(V.ring.d+2*V.ring.b)*G+bt;bead.castShadow=true;scene.add(bead);}
 
 const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(-80,125,115);
 key.castShadow=true;key.shadow.mapSize.set(2048,2048);

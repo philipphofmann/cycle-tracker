@@ -1,7 +1,6 @@
-# Cycle
+# Ovavis
 
-Cycle is a private period tracker that runs as a web app on iPhone and Android. All data stays on your phone. The app has no account and no server, and it makes no network requests after it loads. "Cycle" is a working name.
-
+Ovavis is a private period tracker that runs as a web app on iPhone and Android. All data stays on your phone. The app has no account and no server, and it makes no network requests after it loads.
 ## Use it
 
 1. Open the app in Safari on iPhone or in Chrome on Android.
@@ -15,6 +14,10 @@ Cycle is a private period tracker that runs as a web app on iPhone and Android. 
 3. Run `pnpm dev` and open the address it prints. Add `?demo` for fake data.
 
 Run `pnpm check`, `pnpm test` and `pnpm build` before you push. AGENTS.md has the rules for code and design.
+
+## License
+
+Ovavis is free software under the GNU General Public License, version 3 or later. See LICENSE.
 
 ## Privacy
 

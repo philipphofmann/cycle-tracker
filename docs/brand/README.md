@@ -1,18 +1,19 @@
 # Brand assets
 
-The mark is an orbit. A flat satin ring stands for the cycle. One bloom bead on the ring marks the current day. The ring runs from pearl at the upper left to iris at the lower right. The mark sits on the plum night background with a soft bloom field and a soft iris field. The mark has no letters, so it survives a name change.
+The app is called Ovavis, from Latin ova and vis, eggs and force. The mark spells the start of the name. A satin ring is the O and stands for the cycle. A bloom V is set flush into a cut at the top of the ring. The V stays inside the outer circle, so the outline of the mark stays round. The ring runs from pearl at the upper left to iris at the lower right. The mark sits on the plum night background with a soft bloom field and a soft iris field.
 
-The depth follows the rustyex icon. The shapes are shallow extrusions with a small bevel, a satin surface and a short soft shadow. The mark looks flat at first glance. The first version was a glossy glass tube and looked too three-dimensional.
+The depth follows the rustyex icon. The shapes are shallow extrusions with a small bevel, a satin surface and a short soft shadow. The cut is real, so the background shows through the gap and the cut ends of the ring have the same bevel as the rest.
 
 ## Files
 
 | File | Use |
 |---|---|
-| `app-icon.png` | 1024 px master render of the orbit concept. The background fills the full square. |
+| `app-icon.png` | 1024 px master render of the inlay concept. The background fills the full square. |
 | `app-icon-maskable.png` | 1024 px master with the mark at scale 0.9. The mark stays inside the safe zone of 80 percent. |
 | `source/mark.html` | three.js scene that renders the icon. Its header comment holds the render command. |
-| `source/concepts.js` | Geometry for the three concepts, orbit, crescent and arc. The scene reads it. |
-| `../../public/favicon.svg` | Flat mark for small sizes. The ring is thicker, has one solid color and the bead has a dark outline. |
+| `source/concepts.js` | Geometry for the concepts. The scene and the favicon script read it. |
+| `source/favicon.cjs` | Script that writes the flat favicon from the inlay geometry. |
+| `../../public/favicon.svg` | Flat mark for small sizes. |
 | `../../public/icons/icon-192.png` | PWA icon, 192 px. |
 | `../../public/icons/icon-512.png` | PWA icon, 512 px. |
 | `../../public/icons/icon-512-maskable.png` | Maskable PWA icon, 512 px. |
@@ -24,9 +25,19 @@ The depth follows the rustyex icon. The shapes are shallow extrusions with a sma
 
 | Name | Idea | Verdict |
 |---|---|---|
-| `orbit` | Closed ring with one bead at the upper right. | Chosen. It is discreet on a home screen and reads at 16 px. |
-| `crescent` | Ring with an off-center hole and a drop inside. | Strong at small sizes. The drop is a common sign for period apps. |
-| `arc` | Open ring with a drop in the middle. | The open ring looks like a loading spinner. |
+| `inlay` | Ring with a bloom V set flush into a cut at the top. | Chosen. The outline stays round and calm. |
+| `inlayFold` | The inlay with a light left arm and a deep right arm, like a folded ribbon. | Kept as an option. |
+| `crown` | The V rises well above the ring and passes through the cut. | The first V idea. It looked less calm than the inlay. |
+| `ribbon` | The V rises a little above the ring. Each arm ends square to its own direction. | Kept as an option. |
+| `orbit` | Closed ring with one bead at the upper right. | The icon before the name Ovavis. It has no letters. |
+
+Rejected ideas:
+
+- A V inside the ring looks like the VW logo.
+- A V laid flat on top of an uncut ring looks like a sticker.
+- A dark painted outline around the V also looks like a sticker.
+- A V with a thick and a thin arm, like a serif letter, looks broken at small sizes. It also clashes with the Geist type.
+- A ring whose top folds down into a V looks like a cat head.
 
 ## Regenerate the icons
 
@@ -37,14 +48,14 @@ Run the commands from the repository root. Chrome needs network access for the C
 ```sh
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SRC="file://$PWD/docs/brand/source/mark.html"
-set -- --headless=new --enable-unsafe-swiftshader --use-angle=swiftshader --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --user-data-dir=/tmp/cycle-icon-chrome --virtual-time-budget=20000 --window-size=1024,1024
+set -- --headless=new --enable-unsafe-swiftshader --use-angle=swiftshader --hide-scrollbars --force-device-scale-factor=1 --allow-file-access-from-files --user-data-dir=/tmp/ovavis-icon-chrome --virtual-time-budget=20000 --window-size=1024,1024
 ```
 
 2. Render the master and the maskable master.
 
 ```sh
-"$CHROME" "$@" --screenshot=docs/brand/app-icon.png "$SRC?c=orbit&size=1024"
-"$CHROME" "$@" --screenshot=docs/brand/app-icon-maskable.png "$SRC?c=orbit&size=1024&scale=0.9"
+"$CHROME" "$@" --screenshot=docs/brand/app-icon.png "$SRC?c=inlay&size=1024"
+"$CHROME" "$@" --screenshot=docs/brand/app-icon-maskable.png "$SRC?c=inlay&size=1024&scale=0.9"
 ```
 
 3. Resize with ImageMagick and remove the alpha channel.
@@ -56,20 +67,26 @@ for job in app-icon:512:icon-512 app-icon:192:icon-192 app-icon:180:apple-touch-
 done
 ```
 
-4. Check the result.
+4. Write the favicon.
+
+```sh
+node docs/brand/source/favicon.cjs public/favicon.svg
+```
+
+5. Check the result.
 
 ```sh
 magick identify -format '%f %wx%h opaque=%[opaque]\n' public/icons/*.png
 ```
 
-To render another concept, set `c=crescent` or `c=arc` in the URL.
+To render another concept, set `c` in the URL, for example `c=ribbon`.
 
-The URL parameter `v` sets the depth. `v=a` is the default and the flattest. `v=b` has a softer bevel and a pillow bead. `v=c` has a wide bevel and a low dome bead.
+The URL parameter `v` sets the depth. `v=a` is the default and the flattest. `v=b` has a softer bevel. `v=c` has a wide bevel.
 
 ## Edit the favicon
 
-`public/favicon.svg` is written by hand. It uses the ring center, the ring radius and the bead position of `orbit` in `source/concepts.js`. Change both files together. Keep the SVG free of filters, text and external references.
+`public/favicon.svg` comes from `source/favicon.cjs`. Do not edit the SVG by hand. Change the numbers at the top of the script and run it again. The favicon differs from the app icon so that it reads at 16 px. The ring is thicker, and the V and the gap are wider. Keep the SVG free of filters, text and external references.
 
 ## Usage
 
-Keep the bead at the upper right. A bead at the lower right turns the ring into a Q. Do not open the ring on the right side, because that reads as a C. Use one bead only. Do not add petals or a red disc, so the mark stays clear of the Clue logo.
+Keep the V at the top and pointing down. A tilted V reads as a check mark. Keep the V inside the outer circle. Use one bloom accent only. Do not add petals or a red disc, so the mark stays clear of the Clue logo.

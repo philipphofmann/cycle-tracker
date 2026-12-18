@@ -1,6 +1,6 @@
 # Working on this app
 
-This is a private cycle tracker as a PWA. All data stays on the device. The working name is "Cycle". The name lives in src/lib/brand.ts, index.html and vite.config.ts.
+This is a private cycle tracker as a PWA. All data stays on the device. The app is called Ovavis. The name lives in src/lib/brand.ts, index.html and vite.config.ts.
 
 ## Rules
 
