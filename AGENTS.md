@@ -15,6 +15,7 @@ This is a private cycle tracker as a PWA. All data stays on the device. The app 
 ## Design
 
 - Read src/app.css for tokens. Use the CSS variables. Do not add new base colors.
+- The app has light and dark mode and six backgrounds. Never hard-code white or dark colors. Use the theme tokens, and the darker -t phase colors for text and thin lines.
 - Phase colors: --bloom period, --mint follicular, --iris fertile, --pearl ovulation, --apricot luteal.
 - Use src/lib/ui/Glass.svelte for every raised surface. Use `strong` for sheets and bars.
 - Type: Geist Variable for everything. Use the "display" class for big numbers (weight 300) and headlines (weight 600 to 650).
