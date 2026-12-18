@@ -6,6 +6,7 @@ import { parseDrip } from "./drip";
 import { parseFlo } from "./flo";
 import { parseGenericCsv } from "./generic";
 import { parseMensinator } from "./mensinator";
+import { t } from "../i18n/index.svelte";
 import { MAX_FILE_CHARS } from "./shared";
 
 export interface ForeignImport {
@@ -19,7 +20,7 @@ export interface ForeignImport {
 }
 
 export class ImportTooLargeError extends Error {
-  constructor() { super("The file is larger than 20 MB."); }
+  constructor() { super(t("The file is larger than 20 MB.")); }
 }
 
 /** Returns null when no importer recognizes the file. Throws ImportTooLargeError above 20 MB. */

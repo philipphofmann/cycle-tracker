@@ -1,6 +1,7 @@
 import { diffDays, type ISODate } from "../core/dates";
 import type { Cycle, Period, Phase } from "../core/cycles";
 import type { DayEntry } from "../core/model";
+import { t } from "../i18n/index.svelte";
 
 // Same range as the cycle health notes. See src/lib/health/health.ts for the sources.
 export { LENGTH_MIN as NORMAL_MIN, LENGTH_MAX as NORMAL_MAX } from "../health/health";
@@ -36,9 +37,9 @@ export function periodsMissing(periodCount: number): number {
 }
 
 export function variationSentence(sd: number): string {
-  if (sd <= 2) return "Your cycles are very regular. Length changes by about " + sd + " days from one cycle to the next.";
-  if (sd <= 4) return "Your cycle length changes by about " + sd + " days from one cycle to the next. That is common.";
-  return "Your cycle length changes by about " + sd + " days from one cycle to the next. Predictions get a wider range.";
+  if (sd <= 2) return t("Your cycles are very regular. Length changes by about {sd} days from one cycle to the next.", { sd });
+  if (sd <= 4) return t("Your cycle length changes by about {sd} days from one cycle to the next. That is common.", { sd });
+  return t("Your cycle length changes by about {sd} days from one cycle to the next. Predictions get a wider range.", { sd });
 }
 
 export interface SymptomRow {

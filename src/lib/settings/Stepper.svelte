@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   let { label, hint = "", value, min, max, step = 1, unit = "", onchange }:
     { label: string; hint?: string; value: number; min: number; max: number; step?: number; unit?: string; onchange: (v: number) => void } = $props();
   const set = (v: number) => onchange(Math.min(max, Math.max(min, v)));
@@ -10,9 +11,9 @@
     {#if hint}<span class="hint">{hint}</span>{/if}
   </div>
   <div class="step" role="group" aria-label={label}>
-    <button type="button" aria-label="Decrease {label}" disabled={value <= min} onclick={() => set(value - step)}>&minus;</button>
+    <button type="button" aria-label={t("Decrease {label}", { label })} disabled={value <= min} onclick={() => set(value - step)}>&minus;</button>
     <output>{value}{unit ? " " + unit : ""}</output>
-    <button type="button" aria-label="Increase {label}" disabled={value >= max} onclick={() => set(value + step)}>+</button>
+    <button type="button" aria-label={t("Increase {label}", { label })} disabled={value >= max} onclick={() => set(value + step)}>+</button>
   </div>
 </div>
 

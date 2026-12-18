@@ -3,6 +3,8 @@
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR } from "../ui/phase";
   import { phaseTrends, TREND_PHASES, PHASE_SHORT } from "./trends";
+  import { lowerLabel } from "../patterns/patterns";
+  import { t } from "../i18n/index.svelte";
 
   const trends = $derived(
     phaseTrends(Object.values(app.days), app.periods, (d) => app.info(d).phase, app.customTags).filter((c) => c.rows.length > 0),
@@ -15,16 +17,16 @@
 
 {#if app.settings.mode !== "pregnancy"}
   <section>
-    <h2>Mood, energy and sleep by phase</h2>
+    <h2>{t("Mood, energy and sleep by phase")}</h2>
     {#if trends.length === 0}
-      <Glass pad="14px 16px"><p class="empty">Log mood, energy or sleep on a few days to see how they change through your cycle.</p></Glass>
+      <Glass pad="14px 16px"><p class="empty">{t("Log mood, energy or sleep on a few days to see how they change through your cycle.")}</p></Glass>
     {:else}
       {#each trends as c (c.id)}
         <Glass pad="14px 10px 12px" class="trend">
           <h3>{c.label}</h3>
           <svg viewBox="0 0 {W} {height(c.rows.length)}" role="img" aria-label={c.summary}>
             {#each TREND_PHASES as p, i}
-              <text x={colX(i) + COL / 2} y="12" class="tick" text-anchor="middle">{PHASE_SHORT[p]}</text>
+              <text x={colX(i) + COL / 2} y="12" class="tick" text-anchor="middle">{t(PHASE_SHORT[p])}</text>
             {/each}
             {#each c.rows as r, ri}
               {@const y = HEAD + ri * ROW}
@@ -42,7 +44,7 @@
             {/each}
           </svg>
           <p class="sentence" class:muted={!c.difference}>{c.sentence}</p>
-          <p class="foot">Percent of days you logged {c.label.toLowerCase()}. A dash means fewer than 4 logged days.</p>
+          <p class="foot">{t("Percent of days you logged {name}. A dash means fewer than 4 logged days.", { name: lowerLabel(c.label) })}</p>
         </Glass>
       {/each}
     {/if}

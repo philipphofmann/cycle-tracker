@@ -4,6 +4,7 @@ import { deriveKey, fromB64, openJSON, randomBytes, sealJSON, toB64, PBKDF2_ITER
 import { isISODate } from "./dates";
 import type { CustomTag, DayEntry, Settings } from "./model";
 import { tagLabel } from "./tags";
+import { t } from "../i18n/index.svelte";
 
 export const APP_ID = "cycle-app";
 export const BACKUP_FORMAT = 1;
@@ -45,24 +46,32 @@ export function backupNeedsPassphrase(text: string): boolean {
 
 export async function readBackup(text: string, passphrase?: string): Promise<AppData> {
   let f: PlainFile | EncFile;
-  try { f = JSON.parse(text); } catch { throw new BackupError("The file is not a backup from this app."); }
-  if (f?.app !== APP_ID) throw new BackupError("The file is not a backup from this app.");
-  if (f.format > BACKUP_FORMAT) throw new BackupError("The backup comes from a newer version of the app.");
+  try { f = JSON.parse(text); } catch { throw new BackupError(t("The file is not a backup from this app.")); }
+  if (f?.app !== APP_ID) throw new BackupError(t("The file is not a backup from this app."));
+  if (f.format > BACKUP_FORMAT) throw new BackupError(t("The backup comes from a newer version of the app."));
   let data: AppData;
   if (f.encrypted) {
-    if (!passphrase) throw new BackupError("This backup needs its passphrase.");
+    if (!passphrase) throw new BackupError(t("This backup needs its passphrase."));
     const key = await deriveKey(passphrase, fromB64(f.kdf.salt), f.kdf.iterations);
     try { data = await openJSON<AppData>(key, { iv: fromB64(f.iv), ct: fromB64(f.ct) }); }
-    catch { throw new BackupError("Wrong passphrase for this backup."); }
+    catch { throw new BackupError(t("Wrong passphrase for this backup.")); }
   } else {
     data = f.data;
   }
   return validate(data);
 }
 
+/** Keeps intensity only for tags the day has and only with the values 1 to 3. Old backups have none. */
+function cleanDay(x: DayEntry): DayEntry {
+  const { intensity, ...rest } = x;
+  const tags = Array.isArray(x.tags) ? x.tags : [];
+  const kept = Object.entries(intensity && typeof intensity === "object" ? intensity : {}).filter(([k, v]) => tags.includes(k) && (v === 1 || v === 2 || v === 3));
+  return { ...rest, tags, ...(kept.length ? { intensity: Object.fromEntries(kept) as DayEntry["intensity"] } : {}) };
+}
+
 function validate(d: AppData): AppData {
-  if (!d || !Array.isArray(d.days)) throw new BackupError("The backup has no day entries.");
-  const days = d.days.filter((x) => isISODate(x?.date)).map((x) => ({ ...x, tags: Array.isArray(x.tags) ? x.tags : [] }));
+  if (!d || !Array.isArray(d.days)) throw new BackupError(t("The backup has no day entries."));
+  const days = d.days.filter((x) => isISODate(x?.date)).map((x) => cleanDay(x));
   const extras = d.extras && typeof d.extras === "object" ? d.extras : undefined;
   return { days, settings: d.settings, customTags: Array.isArray(d.customTags) ? d.customTags : [], ...(extras ? { extras } : {}) };
 }

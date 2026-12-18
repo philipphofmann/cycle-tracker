@@ -5,15 +5,16 @@
   import type { DayEntry } from "../core/model";
   import Glass from "../ui/Glass.svelte";
   import MonthGrid from "../calendar/MonthGrid.svelte";
+  import { t, i18n } from "../i18n/index.svelte";
 
   const thisMonth = $derived(monthStart(app.today));
   const months = $derived(Array.from({ length: 25 }, (_, i) => addMonths(thisMonth, i - 12)));
   let editMode = $state(false);
   let todayVisible = $state(true);
 
-  // 2024-01-01 is a Monday.
-  const wdLong = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "long" }));
-  const wdShort = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" }));
+  // The grid starts on Monday in every language. 2024-01-01 is a Monday.
+  const wdLong = $derived(Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(i18n.locale, { weekday: "long" })));
+  const wdShort = $derived(Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(i18n.locale, { weekday: "narrow" })));
 
   async function pick(d: ISODate) {
     if (!editMode) { app.editing = d; return; }
@@ -52,30 +53,30 @@
 
 <div class="top">
   <div class="bar">
-    <h1 class="ttl">Calendar</h1>
+    <h1 class="ttl">{t("Calendar")}</h1>
     <div class="actions">
       {#if !todayVisible}
         <Glass strong class="pill" radius="999px" pad="0">
-          <button class="tog" onclick={toToday}>Today</button>
+          <button class="tog" onclick={toToday}>{t("Today")}</button>
         </Glass>
       {/if}
       <Glass strong class="pill" radius="999px" pad="0">
         <button class="tog" class:on={editMode} aria-pressed={editMode} onclick={() => (editMode = !editMode)}>
-          {editMode ? "Done" : "Edit period"}
+          {editMode ? t("Done") : t("Edit period")}
         </button>
       </Glass>
     </div>
   </div>
 
   <Glass class="legend" radius="var(--r-s)" pad="6px 12px">
-    <ul aria-label="Legend">
-      <li><i class="k logged" aria-hidden="true"></i>Period</li>
-      <li><i class="k pred" aria-hidden="true"></i>Predicted</li>
+    <ul aria-label={t("Legend")}>
+      <li><i class="k logged" aria-hidden="true"></i>{t("Period")}</li>
+      <li><i class="k pred" aria-hidden="true"></i>{t("Predicted")}</li>
       {#if app.settings.showFertility}
-        <li><i class="k band" aria-hidden="true"></i>Fertile</li>
-        <li><i class="k ovu" aria-hidden="true"></i>Ovulation</li>
+        <li><i class="k band" aria-hidden="true"></i>{t("Fertile")}</li>
+        <li><i class="k ovu" aria-hidden="true"></i>{t("Ovulation")}</li>
       {/if}
-      <li><i class="k mark" aria-hidden="true"></i>Notes</li>
+      <li><i class="k mark" aria-hidden="true"></i>{t("Notes")}</li>
     </ul>
   </Glass>
 
@@ -83,11 +84,11 @@
     {#each wdShort as w, i}<span><span aria-hidden="true">{w}</span><span class="sr">{wdLong[i]}</span></span>{/each}
   </div>
 </div>
-{#if editMode}<p class="hint">Tap days to mark your period.</p>{/if}
+{#if editMode}<p class="hint">{t("Tap days to mark your period.")}</p>{/if}
 
 <div class="months">
   {#each months as m, i (m)}
-    {#if i - 12 === 4}<p class="rough">Rough estimates. Dates may shift by several days.</p>{/if}
+    {#if i - 12 === 4}<p class="rough">{t("Rough estimates. Dates may shift by several days.")}</p>{/if}
     <MonthGrid month={m} onpick={pick} />
   {/each}
 </div>

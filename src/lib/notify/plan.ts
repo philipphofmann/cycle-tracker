@@ -6,6 +6,16 @@ export type { PlanItem } from "./db";
 
 export const DEFAULT_TITLE = "Heads-up";
 export const DEFAULT_BODY = "Check your app";
+/**
+ * Neutral text in the app language. The service worker imports this file, so it cannot import the i18n module.
+ * It reads the language the same way i18n does. The same German text is also in i18n/de/settings.ts for the test notification.
+ */
+export function planText(): { title: string; body: string } {
+  let lang = "";
+  try { lang = localStorage.getItem("lang") ?? ""; } catch { /* no storage */ }
+  if (lang !== "en" && lang !== "de") lang = typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
+  return lang === "de" ? { title: "Kurzer Hinweis", body: "Schau in deine App" } : { title: DEFAULT_TITLE, body: DEFAULT_BODY };
+}
 /** A reminder that is more than this many days late is dropped. */
 export const MAX_LATE_DAYS = 1;
 
@@ -40,7 +50,7 @@ export function dueItems(plan: PlanItem[], shown: Set<ISODate>, now: ISODate): P
 
 /** Rewrites the stored plan from app state. Call it after data or settings change. */
 export async function syncPlan(source: Source, now: ISODate = localToday()): Promise<PlanItem[]> {
-  const plan = buildPlan(source.predictions, source.settings.reminderLeadDays, now);
+  const plan = buildPlan(source.predictions, source.settings.reminderLeadDays, now, planText());
   await writePlan(plan, addDays(now, -30));
   return plan;
 }

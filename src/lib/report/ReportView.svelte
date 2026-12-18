@@ -3,6 +3,7 @@
   import { app } from "../state/app.svelte";
   import { APP_NAME } from "../brand";
   import { today } from "../core/dates";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import { bbtPath, buildReport, phaseLabel, NORMAL_MAX, NORMAL_MIN, type RangeCount } from "./report";
 
   let { onclose }: { onclose: () => void } = $props();
@@ -23,8 +24,9 @@
   );
   const chart = $derived(bbtPath(report.bbt, 640, 180));
   const W = 640, H = 180;
-  const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-  const num = (n: number | null, unit = "days") => (n == null ? "No data" : `${n} ${unit}`);
+  const fmt = (d: string) => fmtDay(d, { day: "numeric", month: "short", year: "numeric" });
+  const days = (n: number) => (n === 1 ? t("1 day") : t("{n} days", { n }));
+  const num = (n: number | null) => (n == null ? t("No data") : days(n));
 
   /** Moves the overlay to body so print CSS can hide the app root. */
   function portal(node: HTMLElement) {
@@ -39,67 +41,69 @@
   });
 </script>
 
-<div class="report-overlay" use:portal role="dialog" aria-modal="true" aria-label="Doctor report">
+<div class="report-overlay" use:portal role="dialog" aria-modal="true" aria-label={t("Doctor report")}>
   <div class="bar no-print">
-    <div class="seg" role="group" aria-label="Range">
+    <div class="seg" role="group" aria-label={t("Range")}>
       {#each [3, 6, 12] as n}
-        <button class="opt" class:on={count === n} aria-pressed={count === n} onclick={() => (count = n as RangeCount)}>Last {n} cycles</button>
+        <button class="opt" class:on={count === n} aria-pressed={count === n} onclick={() => (count = n as RangeCount)}>{t("Last {n} cycles", { n })}</button>
       {/each}
     </div>
     <div class="acts">
-      <button class="btn main" onclick={() => window.print()}>Print or save as PDF</button>
-      <button class="btn" onclick={onclose}>Close</button>
+      <button class="btn main" onclick={() => window.print()}>{t("Print or save as PDF")}</button>
+      <button class="btn" onclick={onclose}>{t("Close")}</button>
     </div>
   </div>
 
   <article class="report-page">
     <header>
-      <h1>Cycle report</h1>
+      <h1>{t("Cycle report")}</h1>
       <p class="sub">
-        {#if report.start && report.end}{fmt(report.start)} to {fmt(report.end)}{:else}No complete cycles logged yet{/if}
-        <span class="made">Created {fmt(today())} with {APP_NAME}</span>
+        {#if report.start && report.end}{t("{from} to {to}", { from: fmt(report.start), to: fmt(report.end) })}{:else}{t("No complete cycles logged yet")}{/if}
+        <span class="made">{t("Created {date} with {app}", { date: fmt(today()), app: APP_NAME })}</span>
       </p>
     </header>
 
     <section class="sum">
-      <div><span class="k">Cycles</span><span class="v">{report.cycles.length}</span></div>
-      <div><span class="k">Average cycle</span><span class="v">{num(report.avgCycle)}</span></div>
-      <div><span class="k">Average period</span><span class="v">{num(report.avgPeriod)}</span></div>
-      <div><span class="k">Variation</span><span class="v">{report.variation == null ? "No data" : `${report.variation} days`}</span></div>
-      <div><span class="k">Shortest and longest</span><span class="v">{report.cycleMin == null ? "No data" : `${report.cycleMin} and ${report.cycleMax} days`}</span></div>
+      <div><span class="k">{t("Cycles")}</span><span class="v">{report.cycles.length}</span></div>
+      <div><span class="k">{t("Average cycle")}</span><span class="v">{num(report.avgCycle)}</span></div>
+      <div><span class="k">{t("Average period")}</span><span class="v">{num(report.avgPeriod)}</span></div>
+      <div><span class="k">{t("Variation")}</span><span class="v">{report.variation == null ? t("No data") : days(report.variation)}</span></div>
+      <div><span class="k">{t("Shortest and longest")}</span><span class="v">{report.cycleMin == null ? t("No data") : t("{min} and {max} days", { min: report.cycleMin, max: report.cycleMax ?? 0 })}</span></div>
     </section>
 
     {#if report.cycles.length}
       <section>
-        <h2>Cycles</h2>
+        <h2>{t("Cycles")}</h2>
         <table>
-          <thead><tr><th>Start</th><th class="r">Cycle length</th><th class="r">Period length</th><th></th></tr></thead>
+          <thead><tr><th>{t("Start")}</th><th class="r">{t("Cycle length")}</th><th class="r">{t("Period length")}</th><th></th></tr></thead>
           <tbody>
             {#each report.cycles as c}
               <tr class:flag={c.flagged}>
                 <td>{fmt(c.start)}</td>
-                <td class="r">{c.length} days</td>
-                <td class="r">{c.periodLength} days</td>
-                <td>{c.flagged ? (c.length < NORMAL_MIN ? "Short" : "Long") : ""}</td>
+                <td class="r">{days(c.length)}</td>
+                <td class="r">{days(c.periodLength)}</td>
+                <td>{c.flagged ? (c.length < NORMAL_MIN ? t("Short") : t("Long")) : ""}</td>
               </tr>
             {/each}
           </tbody>
         </table>
         <p class="note">
           {#if report.flagged.length}
-            {report.flagged.length} of {report.cycles.length} cycles fall outside {NORMAL_MIN} to {NORMAL_MAX} days.
+            {report.flagged.length === 1
+              ? t("1 of {total} cycles falls outside {min} to {max} days.", { total: report.cycles.length, min: NORMAL_MIN, max: NORMAL_MAX })
+              : t("{n} of {total} cycles fall outside {min} to {max} days.", { n: report.flagged.length, total: report.cycles.length, min: NORMAL_MIN, max: NORMAL_MAX })}
           {:else}
-            All cycles fall within {NORMAL_MIN} to {NORMAL_MAX} days.
+            {t("All cycles fall within {min} to {max} days.", { min: NORMAL_MIN, max: NORMAL_MAX })}
           {/if}
         </p>
       </section>
     {/if}
 
     <section>
-      <h2>Most frequent symptoms</h2>
+      <h2>{t("Most frequent symptoms")}</h2>
       {#if report.symptoms.length}
         <table>
-          <thead><tr><th>Symptom</th><th class="r">Days logged</th><th>Usual phase</th></tr></thead>
+          <thead><tr><th>{t("Symptom")}</th><th class="r">{t("Days logged")}</th><th>{t("Usual phase")}</th></tr></thead>
           <tbody>
             {#each report.symptoms as s}
               <tr><td>{s.label}</td><td class="r">{s.count}</td><td>{phaseLabel(s.phase)}</td></tr>
@@ -107,14 +111,14 @@
           </tbody>
         </table>
       {:else}
-        <p class="note">No symptoms logged in this range.</p>
+        <p class="note">{t("No symptoms logged in this range.")}</p>
       {/if}
     </section>
 
     {#if chart}
       <section>
-        <h2>Basal body temperature</h2>
-        <svg viewBox="0 0 {W} {H}" role="img" aria-label="Basal body temperature chart" class="chart">
+        <h2>{t("Basal body temperature")}</h2>
+        <svg viewBox="0 0 {W} {H}" role="img" aria-label={t("Basal body temperature chart")} class="chart">
           <line x1="12" y1="12" x2={W - 12} y2="12" class="grid" />
           <line x1="12" y1={H - 12} x2={W - 12} y2={H - 12} class="grid" />
           <text x="14" y="9" class="ax">{chart.max.toFixed(1)} °C</text>
@@ -122,29 +126,29 @@
           <path d={chart.d} class="line" />
           {#each chart.dots as [x, y]}<circle cx={x} cy={y} r="2.5" class="dot" />{/each}
         </svg>
-        <p class="note">{fmt(report.bbt[0].date)} to {fmt(report.bbt[report.bbt.length - 1].date)}, {report.bbt.length} readings.</p>
+        <p class="note">{t("{from} to {to}, {n} readings.", { from: fmt(report.bbt[0].date), to: fmt(report.bbt[report.bbt.length - 1].date), n: report.bbt.length })}</p>
       </section>
     {/if}
 
     {#if report.meds.length}
       <section>
-        <h2>Medication and supplements</h2>
+        <h2>{t("Medication and supplements")}</h2>
         <ul class="tags">
-          {#each report.meds as m}<li>{m.label}, {m.count} {m.count === 1 ? "day" : "days"}</li>{/each}
+          {#each report.meds as m}<li>{m.label}, {days(m.count)}</li>{/each}
         </ul>
       </section>
     {/if}
 
     {#if report.notes.length}
       <section>
-        <h2>Notes</h2>
+        <h2>{t("Notes")}</h2>
         <dl class="notes">
           {#each report.notes as n}<dt>{fmt(n.date)}</dt><dd>{n.text}</dd>{/each}
         </dl>
       </section>
     {/if}
 
-    <footer>Created from self-tracked data. Cycle lengths come from logged bleeding days. It does not replace a medical assessment.</footer>
+    <footer>{t("Created from self-tracked data. Cycle lengths come from logged bleeding days. It does not replace a medical assessment.")}</footer>
   </article>
 </div>
 

@@ -1,6 +1,7 @@
 import { diffDays, type ISODate } from "../core/dates";
 import type { Period } from "../core/cycles";
 import type { DayEntry } from "../core/model";
+import { t, i18n } from "../i18n/index.svelte";
 
 export const GRID_DAYS = 35;
 export const MAX_ROWS = 8;
@@ -141,22 +142,23 @@ export function peakWindow(row: PatternRow, reached: number[]): PatternWindow | 
 }
 
 export function dayRange(from: number, to: number): string {
-  return from === to ? "day " + from : "day " + from + " to " + to;
+  return from === to ? t("day {n}", { n: from }) : t("day {from} to {to}", { from, to });
 }
 
-/** Lowercase the first letter unless the word is an acronym such as PMS. */
+/** Lowercase the first letter unless the word is an acronym such as PMS. German nouns keep their capital. */
 export function lowerLabel(label: string): string {
+  if (i18n.lang === "de") return label;
   return label.length > 1 && label[1] === label[1].toUpperCase() && label[1] !== label[1].toLowerCase()
     ? label
     : label.charAt(0).toLowerCase() + label.slice(1);
 }
 
-const cyclesWord = (n: number) => (n === 1 ? "cycle" : "cycles");
-
 export function rowSentence(row: PatternRow, label: string, reached: number[], win = peakWindow(row, reached)): string {
   const name = lowerLabel(label);
-  if (!win) return "You logged " + name + " in " + row.cycles + " of " + reached[0] + " " + cyclesWord(reached[0]) + ". No single day stands out yet.";
-  return "You logged " + name + " on " + dayRange(win.from, win.to) + " in " + win.hit + " of " + win.of + " " + cyclesWord(win.of) + ".";
+  if (!win) return t("You logged {name} in {n} of {total} cycles. No single day stands out yet.", { name, n: row.cycles, total: reached[0] });
+  const vars = { name, hit: win.hit, of: win.of };
+  if (win.from === win.to) return t("You logged {name} on day {day} in {hit} of {of} cycles.", { ...vars, day: win.from });
+  return t("You logged {name} on day {from} to {to} in {hit} of {of} cycles.", { ...vars, from: win.from, to: win.to });
 }
 
 /** Up to n sentences for the clearest patterns. */
@@ -186,5 +188,5 @@ export function typicalOvulationDay(
 }
 
 export function needMoreText(completed: number): string {
-  return "Symptom patterns need at least " + MIN_CYCLES + " completed cycles. You have " + completed + " so far.";
+  return t("Symptom patterns need at least {min} completed cycles. You have {n} so far.", { min: MIN_CYCLES, n: completed });
 }

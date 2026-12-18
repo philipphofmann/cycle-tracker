@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import { addDays } from "../core/dates";
   import { tagLabel } from "../core/tags";
   import CycleRing from "../ui/CycleRing.svelte";
@@ -13,27 +14,28 @@
   const week = $derived(Array.from({ length: 7 }, (_, i) => addDays(app.today, i - 3)));
   const entry = $derived(app.days[app.today]);
   const pregnant = $derived(app.settings.mode === "pregnancy" && !!app.extra("pregnancy"));
-  const fmtDay = (d: string) => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" });
+  const wd = (d: string) => fmtDay(d, { weekday: "narrow" });
+  const flowLabel = (f: string) => ({ spotting: t("Spotting flow"), light: t("Light flow"), medium: t("Medium flow"), heavy: t("Heavy flow") })[f] ?? f;
 
   const banner = $derived.by(() => {
     const d = app.todayInfo.daysUntilPeriod;
-    if (d != null && d > 0 && d <= app.settings.reminderLeadDays) return { kind: "period", text: `Period may start in ${d === 1 ? "a day" : d + " days"}` };
+    if (d != null && d > 0 && d <= app.settings.reminderLeadDays) return { kind: "period", text: d === 1 ? t("Period may start in a day") : t("Period may start in {n} days", { n: d }) };
     const last = app.settings.lastExportAt;
     const n = app.settings.backupNudgeDays;
-    if (Object.keys(app.days).length > 0 && (!last || Date.now() - last > n * 86_400_000)) return { kind: "backup", text: "Save a backup in You" };
+    if (Object.keys(app.days).length > 0 && (!last || Date.now() - last > n * 86_400_000)) return { kind: "backup", text: t("Save a backup in You") };
     return null;
   });
 </script>
 
 <header>
-  <span class="date">{new Date(app.today + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>
+  <span class="date">{fmtDay(app.today, { weekday: "long", day: "numeric", month: "long" })}</span>
 </header>
 
 <div class="strip">
   {#each week as d}
     {@const i = app.info(d)}
-    <button class="dot" class:today={d === app.today} onclick={() => (app.editing = d)} aria-label="Log {d}">
-      <span class="wd">{fmtDay(d)}</span>
+    <button class="dot" class:today={d === app.today} onclick={() => (app.editing = d)} aria-label={t("Log {date}", { date: fmtDay(d, { weekday: "long", day: "numeric", month: "long" }) })}>
+      <span class="wd">{wd(d)}</span>
       <span class="n" style:--c={pregnant ? "var(--text-3)" : PHASE_COLOR[i.phase]} class:pred={!pregnant && i.predicted && i.phase === "period"} class:period={!pregnant && i.phase === "period" && !i.predicted}>{+d.slice(8)}</span>
     </button>
   {/each}
@@ -49,7 +51,7 @@
 
 <button class="log" onclick={() => (app.editing = app.today)}>
   <Glass strong radius="999px" pad="16px 26px">
-    <span class="logtxt">{entry ? "Edit today" : "Log today"}</span>
+    <span class="logtxt">{entry ? t("Edit today") : t("Log today")}</span>
   </Glass>
 </button>
 
@@ -66,8 +68,8 @@
 {#if entry}
   <Glass class="today-tags">
     <div class="chips">
-      {#if entry.flow}<span class="chip flow">{entry.flow} flow</span>{/if}
-      {#each entry.tags as t}<span class="chip">{tagLabel(t, app.customTags)}</span>{/each}
+      {#if entry.flow}<span class="chip flow">{flowLabel(entry.flow)}</span>{/if}
+      {#each entry.tags as tag}<span class="chip">{tagLabel(tag, app.customTags)}</span>{/each}
       {#if entry.note}<p class="note">{entry.note}</p>{/if}
     </div>
   </Glass>

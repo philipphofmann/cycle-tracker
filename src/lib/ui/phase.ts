@@ -1,4 +1,5 @@
 import type { Phase } from "../core/cycles";
+import { t } from "../i18n/index.svelte";
 
 export const PHASE_COLOR: Record<Phase, string> = {
   period: "var(--bloom)",
@@ -10,12 +11,13 @@ export const PHASE_COLOR: Record<Phase, string> = {
   unknown: "var(--iris)",
 };
 
+/** Getters keep the label in step with the language. Read PHASE_LABEL[phase] when you render. */
 export const PHASE_LABEL: Record<Phase, string> = {
-  period: "Period",
-  follicular: "Follicular phase",
-  fertile: "Fertile window",
-  ovulation: "Likely ovulation",
-  luteal: "Luteal phase",
-  late: "Period is late",
-  unknown: "Log a period to start",
+  get period() { return t("Period"); },
+  get follicular() { return t("Follicular phase"); },
+  get fertile() { return t("Fertile window"); },
+  get ovulation() { return t("Likely ovulation"); },
+  get luteal() { return t("Luteal phase"); },
+  get late() { return t("Period is late"); },
+  get unknown() { return t("Log a period to start"); },
 };

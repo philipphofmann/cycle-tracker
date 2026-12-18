@@ -1,10 +1,11 @@
 <script lang="ts">
   import { app } from "../state/app.svelte";
   import { addDays, daysInMonth, weekdayMon, type ISODate } from "../core/dates";
+  import { t, fmtDay } from "../i18n/index.svelte";
 
   let { month, onpick }: { month: ISODate; onpick: (d: ISODate) => void } = $props();
 
-  const title = $derived(new Date(month + "T12:00").toLocaleDateString(undefined, { month: "long", year: "numeric" }));
+  const title = $derived(fmtDay(month, { month: "long", year: "numeric" }));
   const lead = $derived(weekdayMon(month));
   const count = $derived(daysInMonth(month));
   // Predictions get less certain further out. From the fourth month ahead the marks fade, but never below 70 percent, so they keep 3:1 contrast.
@@ -42,13 +43,13 @@
     return out;
   });
   function label(c: Cell): string {
-    const parts = [new Date(c.d + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })];
-    if (c.logged) parts.push("period");
-    if (c.pred) parts.push("predicted period");
-    if (c.band) parts.push("fertile window");
-    if (c.ovu) parts.push("predicted ovulation");
-    if (c.mark) parts.push("has notes");
-    if (c.today) parts.push("today");
+    const parts = [fmtDay(c.d, { weekday: "long", day: "numeric", month: "long" })];
+    if (c.logged) parts.push(t("period"));
+    if (c.pred) parts.push(t("predicted period"));
+    if (c.band) parts.push(t("fertile window"));
+    if (c.ovu) parts.push(t("predicted ovulation"));
+    if (c.mark) parts.push(t("has notes"));
+    if (c.today) parts.push(t("today"));
     return parts.join(", ");
   }
 </script>

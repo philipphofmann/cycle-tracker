@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import { addDays, diffDays } from "../core/dates";
   import type { DayEntry } from "../core/model";
   import Glass from "../ui/Glass.svelte";
@@ -36,35 +37,39 @@
     } finally { busy = false; }
   }
 
-  const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const fmt = (d: string) => fmtDay(d, { weekday: "short", day: "numeric", month: "short" });
   function breakText(): string {
     if (!info || !on) return "";
-    if (!info.active && info.breakEnds) return `Break day. The next pill is on ${fmt(addDays(info.breakEnds, 1))}.`;
-    if (!brk) return "Continuous pack. You take a pill every day.";
-    return brk.inDays === 1 ? "Your break starts tomorrow." : `Your break starts in ${brk.inDays} days, on ${fmt(brk.start)}.`;
+    if (!info.active && info.breakEnds) return t("Break day. The next pill is on {date}.", { date: fmt(addDays(info.breakEnds, 1)) });
+    if (!brk) return t("Continuous pack. You take a pill every day.");
+    return brk.inDays === 1 ? t("Your break starts tomorrow.") : t("Your break starts in {n} days, on {date}.", { n: brk.inDays, date: fmt(brk.start) });
   }
   function label(c: { date: string; day: number; active: boolean }): string {
     const m = c.active ? mark(c.date) : null;
-    const state = !c.active ? "break day" : m === "taken" ? "taken" : m === "missed" ? "missed" : diffDays(app.today, c.date) > 0 ? "upcoming" : "not marked";
-    return `${fmt(c.date)}, day ${c.day}, ${state}`;
+    const v = { date: fmt(c.date), day: c.day };
+    if (!c.active) return t("{date}, day {day}, break day", v);
+    if (m === "taken") return t("{date}, day {day}, taken", v);
+    if (m === "missed") return t("{date}, day {day}, missed", v);
+    if (diffDays(app.today, c.date) > 0) return t("{date}, day {day}, upcoming", v);
+    return t("{date}, day {day}, not marked", v);
   }
 </script>
 
 {#if on && info}
-  <Glass class="pill" aria-label="Pill pack">
+  <Glass class="pill" aria-label={t("Pill pack")}>
     <div class="head">
       <div>
-        <h3>Pill pack {info.pack}</h3>
-        <p class="s-hint">{#if info.active}Pill {info.pill} of {info.pillsInPack}, usually at {on.time}.{:else}{breakText()}{/if}</p>
+        <h3>{t("Pill pack {n}", { n: info.pack })}</h3>
+        <p class="s-hint">{#if info.active}{t("Pill {pill} of {total}, usually at {time}.", { pill: info.pill ?? 0, total: info.pillsInPack, time: on.time })}{:else}{breakText()}{/if}</p>
       </div>
-      <span class="count" aria-label="{summary.taken} of {info.pillsInPack} pills taken">{summary.taken}/{info.pillsInPack}</span>
+      <span class="count" aria-label={t("{taken} of {total} pills taken", { taken: summary.taken, total: info.pillsInPack })}>{summary.taken}/{info.pillsInPack}</span>
     </div>
 
     {#if overdue}
-      <p class="note" role="status"><i aria-hidden="true"></i>Not marked yet. It was due at {on.time}.</p>
+      <p class="note" role="status"><i aria-hidden="true"></i>{t("Not marked yet. It was due at {time}.", { time: on.time })}</p>
     {/if}
 
-    <div class="grid" role="group" aria-label="Pill pack days">
+    <div class="grid" role="group" aria-label={t("Pill pack days")}>
       {#each cells as c (c.date)}
         {@const m = c.active ? mark(c.date) : null}
         {@const isToday = c.date === app.today}
@@ -82,16 +87,16 @@
 
     <div class="actions" class:pair={info.active && todayMark === null}>
       {#if !info.active}
-        <p class="s-hint">No pill today.</p>
+        <p class="s-hint">{t("No pill today.")}</p>
       {:else if todayMark === "taken"}
-        <p class="s-ok">Taken today.</p>
-        <button type="button" class="s-btn quiet" disabled={busy} onclick={() => set(app.today, null)}>Undo</button>
+        <p class="s-ok">{t("Taken today.")}</p>
+        <button type="button" class="s-btn quiet" disabled={busy} onclick={() => set(app.today, null)}>{t("Undo")}</button>
       {:else if todayMark === "missed"}
-        <p class="s-err">Marked as missed.</p>
-        <button type="button" class="s-btn quiet" disabled={busy} onclick={() => set(app.today, null)}>Undo</button>
+        <p class="s-err">{t("Marked as missed.")}</p>
+        <button type="button" class="s-btn quiet" disabled={busy} onclick={() => set(app.today, null)}>{t("Undo")}</button>
       {:else}
-        <button type="button" class="act main" disabled={busy} onclick={() => set(app.today, "taken")}>Mark as taken</button>
-        <button type="button" class="act alt" disabled={busy} onclick={() => set(app.today, "missed")}>Mark as missed</button>
+        <button type="button" class="act main" disabled={busy} onclick={() => set(app.today, "taken")}>{t("Mark as taken")}</button>
+        <button type="button" class="act alt" disabled={busy} onclick={() => set(app.today, "missed")}>{t("Mark as missed")}</button>
       {/if}
     </div>
     {#if info.active}<p class="s-hint foot">{breakText()}</p>{/if}

@@ -4,13 +4,14 @@
 
 import { APP_NAME } from "../brand";
 import { randomBytes } from "./crypto";
+import { t } from "../i18n/index.svelte";
 
 export class PasskeyUnsupported extends Error {
-  constructor() { super("This phone or browser cannot unlock with a passkey yet."); }
+  constructor() { super(t("This phone or browser cannot unlock with a passkey yet.")); }
 }
 
 export class PasskeyFailed extends Error {
-  constructor() { super("The passkey did not unlock the app."); }
+  constructor() { super(t("The passkey did not unlock the app.")); }
 }
 
 export interface PasskeySecret { credId: Uint8Array; salt: Uint8Array; prf: Uint8Array }

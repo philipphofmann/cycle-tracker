@@ -22,8 +22,13 @@ self.addEventListener("install", (e) => {
     await Promise.all(manifest.map(async (m, i) => {
       const res = await fetch(new Request(urls[i], { cache: "reload" }));
       if (!res.ok) throw new Error("precache failed " + urls[i]);
-      await cache.put(urls[i], res);
+      // Chrome refuses a redirected response for a page load. Cloudflare redirects index.html to "/",
+      // so store a fresh copy without the redirect flag.
+      await cache.put(urls[i], res.redirected ? new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers }) : res);
     }));
+    // With no app window open, nothing can show the update button. Take over at once.
+    // This also repairs a worker that cached a redirected page and so could not open the app.
+    if ((await self.clients.matchAll({ type: "window" })).length === 0) await self.skipWaiting();
   })());
 });
 

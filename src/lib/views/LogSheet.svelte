@@ -6,27 +6,38 @@
   import { onMount, tick, untrack } from "svelte";
   import { app } from "../state/app.svelte";
   import { addDays } from "../core/dates";
-  import { CATEGORIES } from "../core/tags";
+  import { CATEGORIES, hiddenCategoryIds, isScaled } from "../core/tags";
   import type { Flow } from "../core/model";
+  import { CATEGORY_ICONS, DEFAULT_ICON, FLOW_ICONS } from "../ui/icons";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR } from "../ui/phase";
 
   let { date, onclose }: { date: string; onclose: () => void } = $props();
 
-  const FLOWS: { id: Flow | null; label: string; level: number }[] = [
-    { id: null, label: "None", level: 0 },
-    { id: "spotting", label: "Spotting", level: 0.15 },
-    { id: "light", label: "Light", level: 0.4 },
-    { id: "medium", label: "Medium", level: 0.7 },
-    { id: "heavy", label: "Heavy", level: 1 },
+  const FLOWS: { id: Flow | null; key: string; label: string }[] = [
+    { id: null, key: "none", label: "None" },
+    { id: "spotting", key: "spotting", label: "Spotting" },
+    { id: "light", key: "light", label: "Light" },
+    { id: "medium", key: "medium", label: "Medium" },
+    { id: "heavy", key: "heavy", label: "Heavy" },
   ];
-  const DROP = "M12 2.5C12 2.5 4.5 12 4.5 18.2a7.5 7.5 0 0 0 15 0C19.5 12 12 2.5 12 2.5Z";
+  const LEVELS: { n: 1 | 2 | 3; label: string }[] = [
+    { n: 1, label: "Mild" },
+    { n: 2, label: "Moderate" },
+    { n: 3, label: "Severe" },
+  ];
   let changed = false;
+  /** Built-in tags have a translated label. Custom tags are user text. */
+  const tagText = (tg: { id: string; label: string }) => (app.customTags.some((c) => c.id === tg.id) ? tg.label : t(tg.label));
 
   // The day being edited. It starts at the date prop and moves with the arrows.
   let cur = $state(untrack(() => date));
   let flow = $state<Flow | null>(null);
   let tags = $state<string[]>([]);
+  let intensity = $state<Record<string, 1 | 2 | 3>>({});
+  /** Hidden categories that already hold a tag on the loaded day. They stay in the sheet. */
+  let pinned = $state<string[]>([]);
   let bbt = $state<number | null>(null);
   let note = $state("");
   let saved = $state<"idle" | "saved" | "error">("idle");
@@ -41,20 +52,31 @@
 
   const info = $derived(app.info(cur));
   const color = $derived(PHASE_COLOR[info.phase]);
-  const title = $derived(new Date(cur + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }));
+  const title = $derived(fmtDay(cur, { weekday: "long", month: "long", day: "numeric" }));
   const sub = $derived.by(() => {
-    if (cur === app.today) return "Today";
+    if (cur === app.today) return t("Today");
     const n = Math.round((new Date(cur + "T12:00").getTime() - new Date(app.today + "T12:00").getTime()) / 86_400_000);
-    if (n === -1) return "Yesterday";
-    if (n === 1) return "Tomorrow";
-    return n < 0 ? Math.abs(n) + " days ago" : "In " + n + " days";
+    if (n === -1) return t("Yesterday");
+    if (n === 1) return t("Tomorrow");
+    return n < 0 ? t("{n} days ago", { n: Math.abs(n) }) : t("In {n} days", { n });
   });
-  const visible = $derived(CATEGORIES.filter((c) => !c.modes || c.modes.includes(app.settings.mode)));
+  const hiddenIds = $derived(hiddenCategoryIds(app.extra<string[]>("hiddenCategories")));
+  const visible = $derived(
+    CATEGORIES.filter((c) => (!c.modes || c.modes.includes(app.settings.mode)) && (!hiddenIds.includes(c.id) || pinned.includes(c.id))),
+  );
+  function pinnedFor(ids: string[]): string[] {
+    return CATEGORIES.filter((c) => {
+      const own = new Set(c.tags.map((x) => x.id));
+      return ids.some((id) => own.has(id) || app.customTags.some((x) => x.id === id && x.category === c.id));
+    }).map((c) => c.id);
+  }
 
   function load(d: string) {
     const e = app.days[d];
     flow = e?.flow ?? null;
     tags = e ? [...e.tags] : [];
+    intensity = e?.intensity ? { ...e.intensity } : {};
+    pinned = pinnedFor(tags);
     bbt = e?.bbt ?? null;
     note = e?.note ?? "";
   }
@@ -68,6 +90,7 @@
         date: cur,
         flow: flow ?? undefined,
         tags: [...tags],
+        intensity: Object.keys(intensity).some((k) => tags.includes(k)) ? Object.fromEntries(Object.entries(intensity).filter(([k]) => tags.includes(k))) : undefined,
         bbt: bbt ?? undefined,
         note: note.trim() || undefined,
         updatedAt: Date.now(),
@@ -95,7 +118,18 @@
     persist();
   }
   function toggle(id: string) {
-    tags = tags.includes(id) ? tags.filter((t) => t !== id) : [...tags, id];
+    if (tags.includes(id)) {
+      tags = tags.filter((x) => x !== id);
+      const { [id]: _, ...rest } = intensity;
+      intensity = rest;
+    } else {
+      tags = [...tags, id];
+      if (isScaled(id, app.customTags)) intensity = { ...intensity, [id]: 1 };
+    }
+    persist();
+  }
+  function setLevel(id: string, n: 1 | 2 | 3) {
+    intensity = { ...intensity, [id]: n };
     persist();
   }
   function setBbt(v: number | null) {
@@ -136,8 +170,11 @@
     adding = null;
     if (!cat || !label) return;
     try {
-      const t = await app.addCustomTag(label, cat);
-      if (!tags.includes(t.id)) tags = [...tags, t.id];
+      const made = await app.addCustomTag(label, cat);
+      if (!tags.includes(made.id)) {
+        tags = [...tags, made.id];
+        if (isScaled(made.id, [made])) intensity = { ...intensity, [made.id]: 1 };
+      }
       await persist();
     } catch {
       saved = "error";
@@ -241,7 +278,7 @@
   bind:this={sheet}
   role="dialog"
   aria-modal="true"
-  aria-label="Log {title}"
+  aria-label={t("Log {title}", { title })}
   tabindex="-1"
   onfocusin={onFocusIn}
   style:--c={color}
@@ -262,71 +299,74 @@
       >
         <div class="top">
           <div class="grip" aria-hidden="true"></div>
-          <button class="closebtn" onclick={close} aria-label="Close">
+          <button class="closebtn" onclick={close} aria-label={t("Close")}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
         <div class="nav">
-          <button class="arrow" onclick={() => go(-1)} aria-label="Previous day">
+          <button class="arrow" onclick={() => go(-1)} aria-label={t("Previous day")}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <div class="when">
             <h2 class="display">{title}</h2>
             <p>{sub}</p>
           </div>
-          <button class="arrow" onclick={() => go(1)} aria-label="Next day">
+          <button class="arrow" onclick={() => go(1)} aria-label={t("Next day")}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
         <div class="status" role="status" aria-live="polite">
           {#if saved === "saved"}
-            <span class="ok"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Saved</span>
+            <span class="ok"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t("Saved")}</span>
           {:else if saved === "error"}
-            <span class="err">Could not save</span>
+            <span class="err">{t("Could not save")}</span>
           {/if}
         </div>
       </header>
 
       <div class="scroll" bind:this={scroller}>
         <section aria-labelledby="flow-h">
-          <h3 id="flow-h">Flow</h3>
+          <h3 id="flow-h">{t("Flow")}</h3>
           <div class="flows" role="group" aria-labelledby="flow-h">
             {#each FLOWS as f (f.label)}
               {@const on = (flow ?? null) === f.id}
               <button class="flow" class:on aria-pressed={on} onclick={() => setFlow(f.id)}>
-                {#if f.id === null}
-                  <svg viewBox="0 0 24 30" width="30" height="36" aria-hidden="true">
-                    <circle class="outline" cx="12" cy="16" r="8" fill="none" stroke-width="1.6" />
-                    <path class="outline" d="M6.3 21.7L17.7 10.3" fill="none" stroke-width="1.6" stroke-linecap="round" />
-                  </svg>
-                {:else}
-                  <svg viewBox="0 0 24 30" width="30" height="36" aria-hidden="true">
-                    <path d={DROP} fill="var(--bloom)" fill-opacity={f.level} />
-                    <path class="outline" d={DROP} fill="none" stroke-width="1.6" stroke-linejoin="round" />
-                  </svg>
-                {/if}
-                <span>{f.label}</span>
+                <svg class="ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {#each FLOW_ICONS[f.key] as d}<path class="outline" {d} />{/each}
+                </svg>
+                <span>{t(f.label)}</span>
               </button>
             {/each}
           </div>
         </section>
 
         {#each visible as cat (cat.id)}
-          {@const custom = app.customTags.filter((t) => t.category === cat.id)}
+          {@const custom = app.customTags.filter((x) => x.category === cat.id)}
+          {@const all = [...cat.tags, ...custom]}
+          {@const levelled = all.filter((x) => tags.includes(x.id) && isScaled(x.id, app.customTags))}
           <section aria-labelledby="cat-{cat.id}">
             <div class="sechead">
-              <h3 id="cat-{cat.id}">{cat.label}</h3>
+              <h3 id="cat-{cat.id}">
+                <svg class="catico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {#each CATEGORY_ICONS[cat.id] ?? DEFAULT_ICON as d}<path {d} />{/each}
+                </svg>
+                {t(cat.label)}
+              </h3>
               {#if adding !== cat.id}
-                <button class="addtag" onclick={() => startAdd(cat.id)} aria-label="Add tag in {cat.label}">
+                <button class="addtag" onclick={() => startAdd(cat.id)} aria-label={t("Add tag in {cat}", { cat: t(cat.label) })}>
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                  Add tag
+                  {t("Add tag")}
                 </button>
               {/if}
             </div>
             <div class="chips" role="group" aria-labelledby="cat-{cat.id}">
-              {#each [...cat.tags, ...custom] as t (t.id)}
-                {@const on = tags.includes(t.id)}
-                <button class="chip" class:on aria-pressed={on} onclick={() => toggle(t.id)}>{t.label}</button>
+              {#each all as tg (tg.id)}
+                {@const on = tags.includes(tg.id)}
+                {@const lv = intensity[tg.id] ?? 0}
+                <button class="chip" class:on aria-pressed={on} onclick={() => toggle(tg.id)}>
+                  {tagText(tg)}
+                  {#if on && lv}<span class="dots" aria-hidden="true">{#each [1, 2, 3] as n}<i class:full={n <= lv}></i>{/each}</span>{/if}
+                </button>
               {/each}
               {#if adding === cat.id}
                 <form class="addform" onsubmit={(e) => { e.preventDefault(); commitAdd(); }}>
@@ -334,26 +374,37 @@
                     class="addinput"
                     bind:value={newLabel}
                     maxlength="30"
-                    placeholder="Name your tag"
-                    aria-label="New tag in {cat.label}"
+                    placeholder={t("Name your tag")}
+                    aria-label={t("New tag in {cat}", { cat: t(cat.label) })}
                     autocomplete="off"
                     enterkeyhint="done"
                   />
-                  <button class="chip on" type="submit" disabled={!newLabel.trim()}>Add</button>
+                  <button class="chip on" type="submit" disabled={!newLabel.trim()}>{t("Add")}</button>
                 </form>
               {/if}
             </div>
+            {#each levelled as tg (tg.id)}
+              {@const lv = intensity[tg.id] ?? 0}
+              <div class="level" role="group" aria-label={t("Intensity of {tag}", { tag: tagText(tg) })}>
+                <span class="lname">{tagText(tg)}</span>
+                <div class="seg">
+                  {#each LEVELS as l (l.n)}
+                    <button class="segbtn" class:on={lv === l.n} aria-pressed={lv === l.n} onclick={() => setLevel(tg.id, l.n)}>{t(l.label)}</button>
+                  {/each}
+                </div>
+              </div>
+            {/each}
           </section>
         {/each}
 
         <section aria-labelledby="bbt-h">
-          <h3 id="bbt-h">Temperature and note</h3>
+          <h3 id="bbt-h">{t("Temperature and note")}</h3>
           <div class="bbt">
-            <button class="step" onclick={() => stepBbt(-0.1)} aria-label="Lower temperature by 0.1">
+            <button class="step" onclick={() => stepBbt(-0.1)} aria-label={t("Lower temperature by 0.1")}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
             </button>
             <label class="temp">
-              <span class="sr">Basal body temperature in °C</span>
+              <span class="sr">{t("Basal body temperature in °C")}</span>
               <input
                 type="number"
                 inputmode="decimal"
@@ -367,15 +418,15 @@
               />
               <span class="unit" aria-hidden="true">°C</span>
             </label>
-            <button class="step" onclick={() => stepBbt(0.1)} aria-label="Raise temperature by 0.1">
+            <button class="step" onclick={() => stepBbt(0.1)} aria-label={t("Raise temperature by 0.1")}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </div>
           <label class="notebox">
-            <span class="sr">Note</span>
+            <span class="sr">{t("Note")}</span>
             <textarea
               rows="3"
-              placeholder="Anything worth remembering about this day"
+              placeholder={t("Anything worth remembering about this day")}
               bind:value={note}
               oninput={later}
               onblur={flush}
@@ -385,7 +436,7 @@
         <div class="end"></div>
       </div>
       <Glass strong radius="0" pad="12px 20px calc(12px + var(--safe-bottom))" class="foot">
-        <button class="done" onclick={close}>Done</button>
+        <button class="done" onclick={close}>{t("Done")}</button>
       </Glass>
     </div>
   </Glass>
@@ -500,7 +551,8 @@
   .closebtn:hover { background: rgba(255, 255, 255, 0.15); }
   .closebtn:active { transform: scale(0.92); }
   .sechead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 2px; }
-  .sechead h3 { margin: 0; }
+  .sechead h3 { margin: 0; display: inline-flex; align-items: center; gap: 8px; }
+  .catico { flex: none; color: var(--c); }
   .addtag {
     min-height: 44px; padding: 0 4px 0 12px; display: inline-flex; align-items: center; gap: 5px;
     border: 0; background: transparent; color: var(--text-2); font-size: 13px; cursor: pointer;
@@ -532,9 +584,10 @@
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s, transform 0.15s, color 0.2s;
   }
+  .flow span { max-width: 100%; hyphens: auto; overflow-wrap: break-word; }
   .flow:active { transform: scale(0.94); }
   .flow.on { color: var(--text); border-color: var(--glass-edge); background: var(--glass-fill-strong); }
-  .flow .outline { stroke: rgba(255, 255, 255, 0.4); transition: stroke 0.2s; }
+  .flow .outline { stroke: rgba(255, 255, 255, 0.55); transition: stroke 0.2s; }
   .flow.on .outline { stroke: var(--bloom-soft); }
   .flow:first-child.on .outline { stroke: var(--text); }
   
@@ -561,6 +614,17 @@
     box-shadow: 0 6px 18px -8px var(--c), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
     .chip:disabled { opacity: 0.45; cursor: default; }
+  .dots { display: inline-flex; gap: 3px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); }
+  .dots i.full { background: var(--text); }
+  .level { display: grid; gap: 6px; margin-top: 10px; }
+  .lname { font-size: 0.82rem; color: var(--text-2); }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 999px; background: rgba(10, 4, 18, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .segbtn {
+    min-height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent;
+    color: var(--text-2); font: inherit; font-size: 0.9rem; cursor: pointer; transition: background 0.2s, color 0.2s;
+  }
+  .segbtn.on { background: color-mix(in srgb, var(--c) 40%, rgba(255, 255, 255, 0.08)); color: var(--text); font-weight: 600; }
   .addform { display: inline-flex; gap: 8px; flex: 1 1 220px; }
   .addinput {
     flex: 1;

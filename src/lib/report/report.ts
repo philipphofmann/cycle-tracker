@@ -4,6 +4,7 @@ import { diffDays, type ISODate } from "../core/dates";
 import { dayInfo, type Cycle, type Period, type Phase, type PredictedCycle, type Stats } from "../core/cycles";
 import type { CustomTag, DayEntry } from "../core/model";
 import { tagLabel } from "../core/tags";
+import { t } from "../i18n/index.svelte";
 
 export { NORMAL_MIN, NORMAL_MAX } from "../insights/calc";
 import { NORMAL_MIN, NORMAL_MAX } from "../insights/calc";
@@ -46,13 +47,13 @@ const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.lengt
 /** Phase names used in the report text. */
 export function phaseLabel(p: Phase | null): string {
   switch (p) {
-    case "period": return "Period";
-    case "follicular": return "Follicular";
-    case "fertile": return "Fertile window";
-    case "ovulation": return "Ovulation";
-    case "luteal": return "Luteal";
-    case "late": return "Late";
-    default: return "Unknown";
+    case "period": return t("Period");
+    case "follicular": return t("Follicular");
+    case "fertile": return t("Fertile window");
+    case "ovulation": return t("Ovulation");
+    case "luteal": return t("Luteal");
+    case "late": return t("Late");
+    default: return t("Unknown");
   }
 }
 

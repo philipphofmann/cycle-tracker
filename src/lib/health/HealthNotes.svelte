@@ -6,6 +6,7 @@
   import { app } from "../state/app.svelte";
   import Glass from "../ui/Glass.svelte";
   import { checkHealth } from "./health";
+  import { t } from "../i18n/index.svelte";
 
   const result = $derived(
     checkHealth({
@@ -22,12 +23,12 @@
 
 {#if result.status !== "hidden"}
   <Glass class="health" aria-labelledby="health-h">
-    <h2 id="health-h" class="display">Cycle notes</h2>
+    <h2 id="health-h" class="display">{t("Cycle notes")}</h2>
     {#if result.status === "needs-more"}
       <p>{result.text}</p>
     {:else if result.status === "ok"}
       <p class="ok"><i aria-hidden="true"></i>{result.line}</p>
-      <p class="basis">Based on your last {result.checked} cycles.</p>
+      <p class="basis">{t("Based on your last {n} cycles.", { n: result.checked })}</p>
     {:else}
       <ul>
         {#each result.notes as note (note.id)}
@@ -41,7 +42,7 @@
           </li>
         {/each}
       </ul>
-      <p class="basis">Based on your last {result.checked} cycles. These notes compare numbers with common ranges. They are not a diagnosis.</p>
+      <p class="basis">{t("Based on your last {n} cycles. These notes compare numbers with common ranges. They are not a diagnosis.", { n: result.checked })}</p>
     {/if}
     {#if result.status !== "needs-more" && result.adapted}<p class="basis">{result.adapted}</p>{/if}
   </Glass>

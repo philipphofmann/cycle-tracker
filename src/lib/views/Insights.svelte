@@ -6,6 +6,7 @@
   import SymptomPatterns from "../patterns/SymptomPatterns.svelte";
   import PhaseTrends from "../trends/PhaseTrends.svelte";
   import { PHASE_COLOR } from "../ui/phase";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import { tagLabel } from "../core/tags";
   import { diffDays, addDays } from "../core/dates";
   import type { Phase } from "../core/cycles";
@@ -19,8 +20,8 @@
   const summary = $derived(summarize(kept.length ? kept : app.cycles));
   const missing = $derived(periodsMissing(app.periods.length));
 
-  const fmt = (d: string) => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const fmtLong = (d: string) => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" });
+  const fmt = (d: string) => fmtDay(d, { month: "short", day: "numeric" });
+  const fmtLong = (d: string) => fmtDay(d, { month: "short", day: "numeric", year: "2-digit" });
 
   /* Cycle history */
   const HIST_MAX = 12;
@@ -83,39 +84,39 @@
 </script>
 
 <header>
-  <h1 class="display">Insights</h1>
-  <p class="sub">What your history says, from data on this phone only.</p>
+  <h1 class="display">{t("Insights")}</h1>
+  <p class="sub">{t("What your history says, from data on this phone only.")}</p>
 </header>
 
 {#if !summary}
   <Glass class="empty" pad="26px 22px">
     <div class="orb" aria-hidden="true"></div>
-    <h2 class="display">{missing === 1 ? "Log one more period" : "Log " + missing + " periods"}</h2>
+    <h2 class="display">{missing === 1 ? t("Log one more period") : t("Log {n} periods", { n: missing })}</h2>
     <p>
       {#if app.periods.length === 0}
-        Insights need two logged periods to measure one full cycle. Start with your latest one, then add the one before it.
+        {t("Insights need two logged periods to measure one full cycle. Start with your latest one, then add the one before it.")}
       {:else}
-        You have logged 1 period. One more gives you your first full cycle, and with it your averages and a chart.
+        {t("You have logged 1 period. One more gives you your first full cycle, and with it your averages and a chart.")}
       {/if}
     </p>
-    <button class="primary" onclick={() => (app.editing = app.today)}>Log a period day</button>
+    <button class="primary" onclick={() => (app.editing = app.today)}>{t("Log a period day")}</button>
   </Glass>
 {:else}
-  <section class="cards" aria-label="Summary">
+  <section class="cards" aria-label={t("Summary")}>
     <Glass class="card" pad="14px 16px 16px" style="--c: var(--iris)">
-      <span class="lbl">Average cycle</span>
-      <span class="num display">{summary.cycleLength}<small>days</small></span>
+      <span class="lbl">{t("Average cycle")}</span>
+      <span class="num display">{summary.cycleLength}<small>{t("days")}</small></span>
     </Glass>
     <Glass class="card" pad="14px 16px 16px" style="--c: var(--bloom)">
-      <span class="lbl">Average period</span>
-      <span class="num display">{summary.periodLength}<small>days</small></span>
+      <span class="lbl">{t("Average period")}</span>
+      <span class="num display">{summary.periodLength}<small>{t("days")}</small></span>
     </Glass>
     <Glass class="card" pad="14px 16px 16px" style="--c: var(--mint)">
-      <span class="lbl">Variation</span>
-      <span class="num display">±{summary.variation}<small>days</small></span>
+      <span class="lbl">{t("Variation")}</span>
+      <span class="num display">±{summary.variation}<small>{t("days")}</small></span>
     </Glass>
     <Glass class="card" pad="14px 16px 16px" style="--c: var(--apricot)">
-      <span class="lbl">Cycles counted</span>
+      <span class="lbl">{t("Cycles counted")}</span>
       <span class="num display">{summary.count}</span>
     </Glass>
   </section>
@@ -123,9 +124,9 @@
   {#if app.settings.mode === "perimenopause"}<div class="peri"><PeriCard /></div>{/if}
 
   <section>
-    <h2>Cycle history</h2>
+    <h2>{t("Cycle history")}</h2>
     <Glass pad="14px 10px 10px">
-      <svg viewBox="0 0 {RW} {histH}" role="img" aria-label="Bar chart of your last {hist.length} cycles. Each bar shows cycle length with the period part in pink.">
+      <svg viewBox="0 0 {RW} {histH}" role="img" aria-label={t("Bar chart of your last {n} cycles. Each bar shows cycle length with the period part in pink.", { n: hist.length })}>
         <rect x={hx(NORMAL_MIN)} y={TOP - 8} width={hx(NORMAL_MAX) - hx(NORMAL_MIN)} height={hist.length * ROW} rx="8" fill="rgba(255,255,255,0.05)" />
         <text x={hx(NORMAL_MIN)} y="9" class="tick" text-anchor="middle">{NORMAL_MIN}</text>
         <text x={hx(NORMAL_MAX)} y="9" class="tick" text-anchor="middle">{NORMAL_MAX}</text>
@@ -135,7 +136,9 @@
           {@const by = y + 12}
           {@const out = isOut(c.start)}
           <g class="hrow" class:out class:open={openCycle === c.start} role="button" tabindex="0" aria-expanded={openCycle === c.start}
-            aria-label="Cycle from {fmtLong(c.start)}, {c.length} days, period {c.periodLength} days{out ? ', left out of predictions' : ''}"
+            aria-label={out
+              ? t("Cycle from {date}, {len} days, period {pl} days, left out of predictions", { date: fmtLong(c.start), len: c.length, pl: c.periodLength })
+              : t("Cycle from {date}, {len} days, period {pl} days", { date: fmtLong(c.start), len: c.length, pl: c.periodLength })}
             onclick={() => (openCycle = openCycle === c.start ? null : c.start)}
             onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCycle = openCycle === c.start ? null : c.start; } }}>
             <rect x="0" y={y} width={RW} height={ROW} rx="10" class="hit" />
@@ -147,16 +150,16 @@
               </g>
             <text x={LEFT + Math.max(20, hx(c.periodLength) - LEFT) / 2} y={by + 14.5} class="plen" text-anchor="middle" opacity={out ? 0.6 : 1}>{c.periodLength}</text>
             <text x={hx(c.length) + 7} y={by + 15} class="len" class:flag fill={flag ? "var(--apricot)" : "var(--text)"}>{c.length}</text>
-            {#if out}<text x={Math.max(LEFT + 30, hx(c.periodLength)) + 8} y={by + 15} class="left-out">Left out</text>{/if}
+            {#if out}<text x={Math.max(LEFT + 30, hx(c.periodLength)) + 8} y={by + 15} class="left-out">{t("Left out")}</text>{/if}
           </g>
         {/each}
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>Period days <i style="background:rgba(255,255,255,0.3)"></i>Cycle days <span class="band">Shaded band is {NORMAL_MIN} to {NORMAL_MAX} days. Tap a cycle for options.</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <i style="background:rgba(255,255,255,0.3)"></i>{t("Cycle days")} <span class="band">{t("Shaded band is {min} to {max} days. Tap a cycle for options.", { min: NORMAL_MIN, max: NORMAL_MAX })}</span></div>
     </Glass>
     {#if openInfo}
       <Glass pad="4px 16px" class="leave">
         <label class="switch">
-          <span class="txt"><span class="l">Leave out of predictions</span><span class="h">Cycle from {fmt(openInfo.start)}, {openInfo.length} days with {openInfo.periodLength} period days. Use this after illness or travel.</span></span>
+          <span class="txt"><span class="l">{t("Leave out of predictions")}</span><span class="h">{t("Cycle from {date}, {len} days with {pl} period days. Use this after illness or travel.", { date: fmt(openInfo.start), len: openInfo.length, pl: openInfo.periodLength })}</span></span>
           <input type="checkbox" role="switch" checked={isOut(openInfo.start)} onchange={(e) => toggleOut(openInfo.start, e.currentTarget.checked)} />
         </label>
       </Glass>
@@ -170,9 +173,9 @@
 
 {#if bbtView}
   <section>
-    <h2>Temperature</h2>
+    <h2>{t("Temperature")}</h2>
     <Glass pad="14px 10px 8px">
-      <svg viewBox="0 0 {B.w} {B.h}" role="img" aria-label="Basal body temperature from {bbtView.first} to {bbtView.last}. Period days are shaded pink.">
+      <svg viewBox="0 0 {B.w} {B.h}" role="img" aria-label={t("Basal body temperature from {from} to {to}. Period days are shaded pink.", { from: fmt(bbtView.first), to: fmt(bbtView.last) })}>
         {#each bbtView.bands as b}<rect x={b.x} y={B.t} width={b.w} height={B.h - B.b - B.t} fill="var(--bloom)" opacity="0.22" rx="3" />{/each}
         {#each [bbtView.lo, (bbtView.lo + bbtView.hi) / 2, bbtView.hi] as v}
           <line x1={B.l} x2={B.w - B.r} y1={bbtView.y(v)} y2={bbtView.y(v)} stroke="rgba(255,255,255,0.1)" />
@@ -189,13 +192,13 @@
         <text x={B.l} y={B.h - 6} class="tick">{fmt(bbtView.first)}</text>
         <text x={B.w - B.r} y={B.h - 6} class="tick" text-anchor="end">{fmt(bbtView.last)}</text>
       </svg>
-      <div class="legend"><i style="background:var(--bloom)"></i>Period days <svg class="key" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5 z" fill="var(--pearl)" /></svg>Ovulation <svg class="key dash" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" x2="14" y1="2" y2="2" stroke="var(--pearl)" stroke-width="1.5" stroke-dasharray="3 3" /></svg>Coverline <span class="band">Temperature in °C</span></div>
+      <div class="legend"><i style="background:var(--bloom)"></i>{t("Period days")} <svg class="key" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5 z" fill="var(--pearl)" /></svg>{t("Ovulation")} <svg class="key dash" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" x2="14" y1="2" y2="2" stroke="var(--pearl)" stroke-width="1.5" stroke-dasharray="3 3" /></svg>{t("Coverline")} <span class="band">{t("Temperature in °C")}</span></div>
     </Glass>
     <p class="note">
       {#if latestOv}
-        {latestOv.method === "temperature" ? "Your temperature rise points to ovulation on " : "Your positive test points to ovulation on "}{fmt(latestOv.date)}.
+        {latestOv.method === "temperature" ? t("Your temperature rise points to ovulation on {date}.", { date: fmt(latestOv.date) }) : t("Your positive test points to ovulation on {date}.", { date: fmt(latestOv.date) })}
       {:else}
-        No temperature rise found yet. It takes three high readings after six lower ones.
+        {t("No temperature rise found yet. It takes three high readings after six lower ones.")}
       {/if}
     </p>
   </section>
@@ -203,24 +206,24 @@
 
 {#if preds.length}
   <section>
-    <h2>Next periods</h2>
+    <h2>{t("Next periods")}</h2>
     <Glass pad="6px 16px">
       <ol class="preds">
         {#each preds as p, i}
           <li>
             <span class="idx">{i + 1}</span>
-            <span class="range">{fmt(p.earliest)} to {fmt(p.latest)}</span>
-            <span class="likely">around {fmt(p.start)}</span>
+            <span class="range">{t("{from} to {to}", { from: fmt(p.earliest), to: fmt(p.latest) })}</span>
+            <span class="likely">{t("around {date}", { date: fmt(p.start) })}</span>
           </li>
         {/each}
       </ol>
     </Glass>
     {#if allPreds.length > PRED_FEW}
       <Glass class="toggle-wrap" strong pad="0" radius="var(--r-m)">
-        <button class="toggle" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>{showAll ? "Show fewer" : "Show all " + allPreds.length}</button>
+        <button class="toggle" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>{showAll ? t("Show fewer") : t("Show all {n}", { n: allPreds.length })}</button>
       </Glass>
     {/if}
-    <p class="note">Ranges widen further out because small differences add up.</p>
+    <p class="note">{t("Ranges widen further out because small differences add up.")}</p>
   </section>
 {/if}
 

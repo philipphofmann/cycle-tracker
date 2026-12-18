@@ -11,6 +11,8 @@ export interface DayEntry {
   /** Basal body temperature in °C. */
   bbt?: number;
   note?: string;
+  /** Intensity of scaled tags by tag id. 1 is mild, 2 moderate, 3 severe. */
+  intensity?: Record<string, 1 | 2 | 3>;
   updatedAt: number;
 }
 

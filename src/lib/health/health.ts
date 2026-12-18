@@ -36,6 +36,7 @@
 import { addDays, diffDays, type ISODate } from "../core/dates";
 import type { Cycle, Period } from "../core/cycles";
 import type { DayEntry, Mode } from "../core/model";
+import { t } from "../i18n/index.svelte";
 
 export const MIN_CYCLES = 3;
 export const MAX_CYCLES = 12;
@@ -76,8 +77,6 @@ export type HealthResult =
   | { status: "ok"; checked: number; line: string; adapted?: string }
   | { status: "notes"; checked: number; notes: HealthNote[]; adapted?: string };
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-
 /** Which checks run in a mode. */
 export function checksFor(mode: Mode, pregnant: boolean): CheckId[] {
   if (pregnant) return [];
@@ -98,7 +97,7 @@ const many = (count: number, total: number) => count >= 2 && count >= Math.ceil(
 export function checkHealth(input: HealthInput): HealthResult {
   const { mode, pregnant } = input;
   const run = new Set(checksFor(mode, pregnant));
-  if (pregnant) return { status: "hidden", reason: "Cycle notes are paused during pregnancy." };
+  if (pregnant) return { status: "hidden", reason: t("Cycle notes are paused during pregnancy.") };
 
   const cycles = usableCycles(input.cycles, input.excluded);
   if (cycles.length < MIN_CYCLES) {
@@ -107,22 +106,23 @@ export function checkHealth(input: HealthInput): HealthResult {
       status: "needs-more",
       have: cycles.length,
       need,
-      text: `Cycle notes need ${MIN_CYCLES} completed cycles. Log ${need} more ${plural(need, "period", "periods")} to see them.`,
+      text: need === 1
+        ? t("Cycle notes need {min} completed cycles. Log 1 more period to see them.", { min: MIN_CYCLES })
+        : t("Cycle notes need {min} completed cycles. Log {need} more periods to see them.", { min: MIN_CYCLES, need }),
     };
   }
 
   const notes: HealthNote[] = [];
   const n = cycles.length;
-  const span = `your last ${n} cycles`;
 
   if (run.has("length")) {
     const hits = cycles.filter((c) => c.length < LENGTH_MIN || c.length > LENGTH_MAX);
     if (recurring(hits, cycles)) {
       notes.push({
         id: "length",
-        title: "Cycle length outside the usual range",
-        text: `${hits.length} of ${span} lasted fewer than ${LENGTH_MIN} or more than ${LENGTH_MAX} days. The usual range for adults is ${LENGTH_MIN} to ${LENGTH_MAX} days.`,
-        doctor: "If this keeps happening, mention it at your next check-up.",
+        title: t("Cycle length outside the usual range"),
+        text: t("{hits} of your last {n} cycles lasted fewer than {min} or more than {max} days. The usual range for adults is {min} to {max} days.", { hits: hits.length, n, min: LENGTH_MIN, max: LENGTH_MAX }),
+        doctor: t("If this keeps happening, mention it at your next check-up."),
       });
     }
   }
@@ -133,9 +133,9 @@ export function checkHealth(input: HealthInput): HealthResult {
     if (spread > SPREAD_MAX) {
       notes.push({
         id: "spread",
-        title: "Cycle length varies a lot",
-        text: `Your shortest cycle lasted ${Math.min(...lens)} days and your longest ${Math.max(...lens)} days. That is ${spread} days apart. Up to ${SPREAD_MAX} days is usual.`,
-        doctor: "If your cycles stay this uneven for a few months, mention it at a check-up.",
+        title: t("Cycle length varies a lot"),
+        text: t("Your shortest cycle lasted {short} days and your longest {long} days. That is {spread} days apart. Up to {max} days is usual.", { short: Math.min(...lens), long: Math.max(...lens), spread, max: SPREAD_MAX }),
+        doctor: t("If your cycles stay this uneven for a few months, mention it at a check-up."),
       });
     }
   }
@@ -145,9 +145,9 @@ export function checkHealth(input: HealthInput): HealthResult {
     if (recurring(hits, cycles)) {
       notes.push({
         id: "duration",
-        title: "Long periods",
-        text: `${hits.length} of ${span} had bleeding for more than ${PERIOD_MAX} days.`,
-        doctor: "If long periods continue, mention it at your next check-up.",
+        title: t("Long periods"),
+        text: t("{hits} of your last {n} cycles had bleeding for more than {max} days.", { hits: hits.length, n, max: PERIOD_MAX }),
+        doctor: t("If long periods continue, mention it at your next check-up."),
       });
     }
   }
@@ -159,9 +159,9 @@ export function checkHealth(input: HealthInput): HealthResult {
       if (since >= GAP_DAYS) {
         notes.push({
           id: "gap",
-          title: "No period for a long time",
-          text: `Your last logged period started ${since} days ago.`,
-          doctor: "If you are not pregnant, talk to a doctor or midwife. A pregnancy test is a simple first step if one could apply.",
+          title: t("No period for a long time"),
+          text: t("Your last logged period started {n} days ago.", { n: since }),
+          doctor: t("If you are not pregnant, talk to a doctor or midwife. A pregnancy test is a simple first step if one could apply."),
         });
       }
     }
@@ -176,9 +176,9 @@ export function checkHealth(input: HealthInput): HealthResult {
     if (many(hits.length, n)) {
       notes.push({
         id: "heavy",
-        title: "Many heavy days",
-        text: `In ${hits.length} of ${span} you logged heavy flow on ${HEAVY_DAYS} or more days.`,
-        doctor: "Talk to a doctor if heavy flow disrupts your day, if you soak a pad or tampon every hour for several hours, or if you feel dizzy or very tired.",
+        title: t("Many heavy days"),
+        text: t("In {hits} of your last {n} cycles you logged heavy flow on {days} or more days.", { hits: hits.length, n, days: HEAVY_DAYS }),
+        doctor: t("Talk to a doctor if heavy flow disrupts your day, if you soak a pad or tampon every hour for several hours, or if you feel dizzy or very tired."),
       });
     }
   }
@@ -190,16 +190,16 @@ export function checkHealth(input: HealthInput): HealthResult {
     if (many(hits.length, n)) {
       notes.push({
         id: "spotting",
-        title: "Spotting between periods",
-        text: `You logged spotting outside your period in ${hits.length} of ${span}.`,
-        doctor: "If it keeps happening, or you also have pain, mention it at your next check-up.",
+        title: t("Spotting between periods"),
+        text: t("You logged spotting outside your period in {hits} of your last {n} cycles.", { hits: hits.length, n }),
+        doctor: t("If it keeps happening, or you also have pain, mention it at your next check-up."),
       });
     }
   }
 
-  const adapted = mode === "perimenopause" ? "Changes in cycle length are common in perimenopause, so those checks are off." : undefined;
+  const adapted = mode === "perimenopause" ? t("Changes in cycle length are common in perimenopause, so those checks are off.") : undefined;
   if (notes.length === 0) {
-    return { status: "ok", checked: n, line: "Your cycles are within the usual range.", ...(adapted ? { adapted } : {}) };
+    return { status: "ok", checked: n, line: t("Your cycles are within the usual range."), ...(adapted ? { adapted } : {}) };
   }
   return { status: "notes", checked: n, notes, ...(adapted ? { adapted } : {}) };
 }

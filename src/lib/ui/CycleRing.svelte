@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t } from "../i18n/index.svelte";
   import { LUTEAL } from "../core/cycles";
   import { PHASE_COLOR, PHASE_LABEL } from "./phase";
 
@@ -81,16 +82,19 @@
 
   const headline = $derived.by(() => {
     const d = info.daysUntilPeriod;
-    if (info.phase === "unknown") return "Welcome";
-    if (info.phase === "period") return info.predicted ? "Period expected" : `Period day ${info.cycleDay}`;
-    if (info.phase === "late" || (d != null && d < 0)) return `${Math.abs(d ?? 0)} days late`;
-    if (d === 1) return "Period tomorrow";
-    return `Period in ${d} days`;
+    if (info.phase === "unknown") return t("Welcome");
+    if (info.phase === "period") return info.predicted ? t("Period expected") : t("Period day {n}", { n: info.cycleDay ?? 0 });
+    if (info.phase === "late" || (d != null && d < 0)) {
+      const n = Math.abs(d ?? 0);
+      return n === 1 ? t("1 day late") : t("{n} days late", { n });
+    }
+    if (d === 1) return t("Period tomorrow");
+    return t("Period in {n} days", { n: d ?? 0 });
   });
 </script>
 
 <div class="ring" style:--phase={PHASE_COLOR[info.phase]}>
-  <svg viewBox="-14 -14 {SIZE + 28} {SIZE + 28}" role="img" aria-label="{PHASE_LABEL[info.phase]}, cycle day {info.cycleDay ?? 'unknown'} of about {len}">
+  <svg viewBox="-14 -14 {SIZE + 28} {SIZE + 28}" role="img" aria-label={t("{phase}, cycle day {day} of about {len}", { phase: PHASE_LABEL[info.phase], day: info.cycleDay ?? t("unknown"), len })}>
     <defs>
       <filter id="cr-halo" filterUnits="userSpaceOnUse" x="-40" y="-40" width={SIZE + 80} height={SIZE + 80}><feGaussianBlur stdDeviation="10" /></filter>
       <filter id="cr-glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width={SIZE + 80} height={SIZE + 80}><feGaussianBlur stdDeviation="6" /></filter>
@@ -163,13 +167,13 @@
   <div class="center">
     {#if info.cycleDay}
       <div class="day display">{info.cycleDay}</div>
-      <div class="sub">day of cycle</div>
+      <div class="sub">{t("day of cycle")}</div>
     {/if}
   </div>
 </div>
 <div class="caption">
   <h1 class="display">{headline}</h1>
-  <p>{PHASE_LABEL[info.phase]}{#if info.predicted && info.phase !== "unknown"}, predicted{/if}</p>
+  <p>{info.predicted && info.phase !== "unknown" ? t("{phase}, predicted", { phase: PHASE_LABEL[info.phase] }) : PHASE_LABEL[info.phase]}</p>
 </div>
 
 <style>

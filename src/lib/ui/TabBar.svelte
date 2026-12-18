@@ -4,6 +4,7 @@
 
 <script lang="ts">
   import Glass from "./Glass.svelte";
+  import { t } from "../i18n/index.svelte";
   let { tab = $bindable() }: { tab: Tab } = $props();
   const items: { id: Tab; label: string; icon: string }[] = [
     { id: "today", label: "Today", icon: "M12 3a9 9 0 1 0 9 9M12 7v5l3 2" },
@@ -13,13 +14,13 @@
   ];
 </script>
 
-<nav aria-label="Main">
+<nav aria-label={t("Main")}>
   <Glass strong radius="999px" pad="6px">
     <div class="row">
       {#each items as it}
         <button class:on={tab === it.id} aria-current={tab === it.id ? "page" : undefined} onclick={() => (tab = it.id)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={it.icon} /></svg>
-          <span>{it.label}</span>
+          <span>{t(it.label)}</span>
         </button>
       {/each}
     </div>

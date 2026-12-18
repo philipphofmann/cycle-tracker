@@ -2,6 +2,8 @@ import { CATEGORIES, tagLabel } from "../core/tags";
 import type { Phase, Period } from "../core/cycles";
 import type { DayEntry } from "../core/model";
 import type { ISODate } from "../core/dates";
+import { t } from "../i18n/index.svelte";
+import { lowerLabel } from "../patterns/patterns";
 
 /** Phases shown in the charts, in cycle order. */
 export const TREND_PHASES = ["period", "follicular", "fertile", "ovulation", "luteal"] as const;
@@ -97,7 +99,7 @@ export const PHASE_SHORT: Record<TrendPhase, string> = {
 const isTrendPhase = (p: Phase): p is TrendPhase => (TREND_PHASES as readonly string[]).includes(p);
 
 export function phrase(id: string, custom: { id: string; label: string }[] = []): string {
-  return PHRASE[id] ?? tagLabel(id, custom);
+  return id in PHRASE ? t(PHRASE[id]) : tagLabel(id, custom);
 }
 
 /** Start date of the latest period on or before the date. Periods must be sorted. */
@@ -117,7 +119,8 @@ export function timesWord(ratio: number): string {
 }
 
 export function differenceSentence(d: Difference, label: string): string {
-  return label + " is " + timesWord(d.ratio) + " in " + PHASE_PLACE[d.phase] + ".";
+  // The whole sentence is one key, so each language can place the parts as it needs.
+  return t("{label} is " + timesWord(d.ratio) + " in " + PHASE_PLACE[d.phase] + ".", { label });
 }
 
 /** Find the tag and phase with the clearest rise over the other phases. */
@@ -160,7 +163,8 @@ export function phaseTrends(
 ): CategoryTrend[] {
   const sorted = [...periods].sort((a, b) => a.start.localeCompare(b.start));
   return TREND_CATEGORIES.map((catId) => {
-    const cat = CATEGORIES.find((c) => c.id === catId)!;
+    const cat0 = CATEGORIES.find((c) => c.id === catId)!;
+    const cat = { ...cat0, label: t(cat0.label) };
     const ids = new Set(cat.tags.map((t) => t.id));
     const phaseDays = emptyPhases();
     const counts = new Map<string, Record<TrendPhase, number>>();
@@ -203,19 +207,18 @@ export function phaseTrends(
 
     const cycles = cycleSeen.size;
     const difference = cycles >= MIN_CYCLES ? clearestDifference(rows, tagCycles) : null;
-    const lower = cat.label.toLowerCase();
     let sentence: string;
-    if (cycles < MIN_CYCLES) sentence = "Not enough data yet. Log " + lower + " in at least " + MIN_CYCLES + " cycles.";
-    else if (!difference) sentence = "Not enough data yet to show a clear difference between phases.";
+    if (cycles < MIN_CYCLES) sentence = t("Not enough data yet. Log {name} in at least {n} cycles.", { name: lowerLabel(cat.label), n: MIN_CYCLES });
+    else if (!difference) sentence = t("Not enough data yet to show a clear difference between phases.");
     else sentence = differenceSentence(difference, phrase(difference.tag, custom));
 
     const parts = rows.map((r) => {
-      const cells = TREND_PHASES.filter((p) => r.cells[p].rate != null).map((p) => PHASE_SHORT[p] + " " + Math.round(r.cells[p].rate! * 100) + " percent");
-      return r.label + (cells.length ? ": " + cells.join(", ") : ": too few days");
+      const cells = TREND_PHASES.filter((p) => r.cells[p].rate != null).map((p) => t("{phase} {n} percent", { phase: t(PHASE_SHORT[p]), n: Math.round(r.cells[p].rate! * 100) }));
+      return cells.length ? t("{label}, {cells}", { label: r.label, cells: cells.join(", ") }) : t("{label}, too few days", { label: r.label });
     });
     const summary = rows.length
-      ? cat.label + " by phase, share of logged days. " + parts.join(". ") + ". " + sentence
-      : cat.label + " by phase. Nothing logged yet.";
+      ? t("{cat} by phase, share of logged days.", { cat: cat.label }) + " " + parts.join(". ") + ". " + sentence
+      : t("{cat} by phase. Nothing logged yet.", { cat: cat.label });
     return { id: catId, label: cat.label, rows, phaseDays, loggedDays, cycles, difference, sentence, summary };
   });
 }

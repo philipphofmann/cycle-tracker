@@ -2,6 +2,7 @@
 import { addDays, addMonths, daysInMonth, diffDays, isISODate, type ISODate } from "../core/dates";
 import type { Cycle } from "../core/cycles";
 import type { DayEntry } from "../core/model";
+import { t } from "../i18n/index.svelte";
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -77,8 +78,8 @@ export function fertilityToday(i: FertilityInput): Fertility {
   const reasons: string[] = [];
 
   if (confirmed && today >= addDays(confirmed, 2)) {
-    reasons.push("Your temperature rose and stayed up for three days. Ovulation most likely happened around " + confirmed + ".");
-    reasons.push("The fertile window has closed for this cycle.");
+    reasons.push(t("Your temperature rose and stayed up for three days. Ovulation most likely happened around {date}.", { date: confirmed }));
+    reasons.push(t("The fertile window has closed for this cycle."));
     return { level: "low", reasons, shift, confirmedOvulation: confirmed };
   }
 
@@ -92,19 +93,19 @@ export function fertilityToday(i: FertilityInput): Fertility {
   let level: FertilityLevel = "low";
   const raise = (l: FertilityLevel) => { if (l === "peak" || (l === "high" && level === "low")) level = l; };
 
-  if (surgeToday) { raise("peak"); reasons.push("You logged a positive ovulation test today. Ovulation usually follows within 12 to 36 hours."); }
-  else if (surgeRecent) { raise("peak"); reasons.push("You logged a positive ovulation test yesterday. Ovulation is likely today or tomorrow."); }
-  else if (surgeEarlier) { raise("high"); reasons.push("You logged a positive ovulation test two days ago. The egg may still be viable today."); }
-  if (eggToday) { raise("peak"); reasons.push("You logged egg-white discharge today. This is the most fertile type."); }
-  else if (eggRecent) { raise("high"); reasons.push("You logged egg-white discharge yesterday."); }
+  if (surgeToday) { raise("peak"); reasons.push(t("You logged a positive ovulation test today. Ovulation usually follows within 12 to 36 hours.")); }
+  else if (surgeRecent) { raise("peak"); reasons.push(t("You logged a positive ovulation test yesterday. Ovulation is likely today or tomorrow.")); }
+  else if (surgeEarlier) { raise("high"); reasons.push(t("You logged a positive ovulation test two days ago. The egg may still be viable today.")); }
+  if (eggToday) { raise("peak"); reasons.push(t("You logged egg-white discharge today. This is the most fertile type.")); }
+  else if (eggRecent) { raise("high"); reasons.push(t("You logged egg-white discharge yesterday.")); }
   if (predicted) {
-    if (today === predicted.ovulation) { raise("peak"); reasons.push("Today is your predicted ovulation day."); }
-    else if (today >= predicted.fertileStart && today <= predicted.fertileEnd) { raise("high"); reasons.push("Today is inside your predicted fertile window."); }
+    if (today === predicted.ovulation) { raise("peak"); reasons.push(t("Today is your predicted ovulation day.")); }
+    else if (today >= predicted.fertileStart && today <= predicted.fertileEnd) { raise("high"); reasons.push(t("Today is inside your predicted fertile window.")); }
   }
   if (reasons.length === 0) {
-    reasons.push(predicted ? "Today is outside your predicted fertile window and you logged no fertile signs." : "The app has too little data for a prediction. Log your periods and, if you can, temperature.");
+    reasons.push(predicted ? t("Today is outside your predicted fertile window and you logged no fertile signs.") : t("The app has too little data for a prediction. Log your periods and, if you can, temperature."));
   }
-  if (confirmed) reasons.push("A temperature shift points to ovulation around " + confirmed + ".");
+  if (confirmed) reasons.push(t("A temperature shift points to ovulation around {date}.", { date: confirmed }));
   return { level, reasons, shift, confirmedOvulation: confirmed };
 }
 
@@ -162,9 +163,9 @@ export function pregnancyInfo(lmp: ISODate, today: ISODate, cycleLength = 28): P
 
 /** Why a start date is not plausible, or null when it is fine. */
 export function lmpProblem(lmp: string, today: ISODate): string | null {
-  if (!isISODate(lmp)) return "Enter a valid date.";
-  if (lmp > today) return "The date is in the future.";
-  if (diffDays(lmp, today) > 300) return "That is more than 300 days ago.";
+  if (!isISODate(lmp)) return t("Enter a valid date.");
+  if (lmp > today) return t("The date is in the future.");
+  if (diffDays(lmp, today) > 300) return t("That is more than 300 days ago.");
   return null;
 }
 
@@ -228,9 +229,9 @@ export function periInfo(cycles: Cycle[], lastPeriodStart: ISODate | null, days:
 
 /** One plain sentence about the cycle pattern. It is information, not a diagnosis. */
 export function periSummary(p: PeriInfo): string {
-  if (p.daysSinceLast != null && p.daysSinceLast >= 365) return "It has been 12 months or more since your last period. Many guidelines call this menopause. Tell your doctor, especially if bleeding returns.";
-  if (p.longCycles > 0 || (p.daysSinceLast != null && p.daysSinceLast > LONG_CYCLE)) return "You had gaps of more than 60 days between periods. This is common in the later stage of the transition.";
-  if (p.cycles < 3) return "Log a few more periods to see how your cycle length changes.";
-  if ((p.maxJump ?? 0) >= 7 || (p.variability ?? 0) >= 7) return "Your cycle length changes by a week or more from one cycle to the next. This is common in the early stage of the transition.";
-  return "Your cycle length is fairly steady at the moment.";
+  if (p.daysSinceLast != null && p.daysSinceLast >= 365) return t("It has been 12 months or more since your last period. Many guidelines call this menopause. Tell your doctor, especially if bleeding returns.");
+  if (p.longCycles > 0 || (p.daysSinceLast != null && p.daysSinceLast > LONG_CYCLE)) return t("You had gaps of more than 60 days between periods. This is common in the later stage of the transition.");
+  if (p.cycles < 3) return t("Log a few more periods to see how your cycle length changes.");
+  if ((p.maxJump ?? 0) >= 7 || (p.variability ?? 0) >= 7) return t("Your cycle length changes by a week or more from one cycle to the next. This is common in the early stage of the transition.");
+  return t("Your cycle length is fairly steady at the moment.");
 }

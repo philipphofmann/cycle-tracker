@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t } from "../i18n/index.svelte";
   import Glass from "../ui/Glass.svelte";
   import { PHASE_COLOR } from "../ui/phase";
   import { forecast, lineText } from "./forecast";
@@ -16,7 +17,7 @@
 
 {#if result && result.lines.length > 0}
   <Glass class="forecast">
-    <h2 class="display">Coming up</h2>
+    <h2 class="display">{t("Coming up")}</h2>
     <ul>
       {#each result.lines as line (line.date)}
         <li>
@@ -25,7 +26,7 @@
         </li>
       {/each}
     </ul>
-    <p class="basis">Based on your last {result.cycles} cycles.</p>
+    <p class="basis">{t("Based on your last {n} cycles.", { n: result.cycles })}</p>
   </Glass>
 {/if}
 

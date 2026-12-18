@@ -1,6 +1,7 @@
 // iCalendar export for predicted periods. RFC 5545. No network. Events use stable UIDs,
 // so a new import replaces the events of an earlier import.
 
+import { t } from "../i18n/index.svelte";
 import { addDays, type ISODate } from "../core/dates";
 import type { PredictedCycle } from "../core/cycles";
 
@@ -100,7 +101,7 @@ export function alarmTrigger(leadDays: number, alarmTime: string): string {
 /** Builds the calendar text with CRLF line endings. */
 export function buildICS(preds: PredictedCycle[], options?: Partial<CalendarOptions>, now: Date = new Date()): string {
   const o = normalizeOptions(options);
-  const title = escapeText(o.title || DEFAULT_TITLE);
+  const title = escapeText(o.title || t(DEFAULT_TITLE));
   const lines: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cycle//Reminders//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   const dtstamp = stamp(now);
   const trigger = alarmTrigger(o.leadDays, o.alarmTime);

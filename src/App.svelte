@@ -14,6 +14,7 @@
   import LogSheet from "./lib/views/LogSheet.svelte";
   import { PHASE_COLOR } from "./lib/ui/phase";
   import { clearPlan, syncPlan } from "./lib/notify/plan";
+  import { t, i18n } from "./lib/i18n/index.svelte";
 
   const q = new URLSearchParams(location.search);
   const testHost = location.hostname.endsWith(".github.io");
@@ -49,6 +50,10 @@
   });
 
   $effect(() => {
+    document.documentElement.lang = i18n.lang;
+  });
+
+  $effect(() => {
     document.documentElement.style.setProperty("--phase", PHASE_COLOR[app.todayInfo.phase]);
   });
 </script>
@@ -57,14 +62,14 @@
 
 {#if app.updateReady}
   <div class="update" role="status">
-    <span>A new version is ready.</span>
-    <button onclick={() => app.updateReady?.()}>Update now</button>
+    <span>{t("A new version is ready.")}</span>
+    <button onclick={() => app.updateReady?.()}>{t("Update now")}</button>
   </div>
 {/if}
 
 {#if testHost}
   <!-- The github.io address shares its origin with other sites. Real data starts on the own domain. -->
-  <div class="test-badge" role="note">Test version. Real data moves to the app's own address later.</div>
+  <div class="test-badge" role="note">{t("Test version. Real data moves to the app's own address later.")}</div>
 {/if}
 
 {#if app.status === "loading"}

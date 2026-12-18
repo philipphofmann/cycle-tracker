@@ -1,6 +1,7 @@
 <!-- Entry point for the You screen. Opens the doctor report. -->
 <script lang="ts">
   import Glass from "../ui/Glass.svelte";
+  import { t } from "../i18n/index.svelte";
   import "../settings/form.css";
   import ReportView from "./ReportView.svelte";
 
@@ -9,9 +10,9 @@
 
 <Glass>
   <div class="box">
-    <h3>Doctor report</h3>
-    <p class="s-hint">A one-page summary of your cycles, symptoms and notes. Print it or save it as a PDF.</p>
-    <button class="s-btn" onclick={() => (open = true)}>Create doctor report</button>
+    <h3>{t("Doctor report")}</h3>
+    <p class="s-hint">{t("A one-page summary of your cycles, symptoms and notes. Print it or save it as a PDF.")}</p>
+    <button class="s-btn" onclick={() => (open = true)}>{t("Create doctor report")}</button>
   </div>
 </Glass>
 

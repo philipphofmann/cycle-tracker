@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t } from "../i18n/index.svelte";
   import { APP_NAME } from "../brand";
   import { addDays, diffDays, today } from "../core/dates";
   import Glass from "../ui/Glass.svelte";
@@ -9,7 +10,7 @@
   import { demoEntries } from "../demo";
 
   const MIN_PASS = 8;
-  const t = today();
+  const now = today();
 
   let step = $state(0);
   let pass = $state("");
@@ -19,13 +20,13 @@
   let error = $state("");
   let busy = $state(false);
 
-  const titles = ["Your cycle stays with you", "Lock it if you like", "Where are you in your cycle"];
+  const titles = $derived([t("Your cycle stays with you"), t("Lock it if you like"), t("Where are you in your cycle")]);
 
   function next() {
     error = "";
     if (step === 1 && pass) {
-      if (pass.length < MIN_PASS) return void (error = `Use at least ${MIN_PASS} characters.`);
-      if (pass !== pass2) return void (error = "The two passphrases differ.");
+      if (pass.length < MIN_PASS) return void (error = t("Use at least {n} characters.", { n: MIN_PASS }));
+      if (pass !== pass2) return void (error = t("The two passphrases differ."));
     }
     step += 1;
   }
@@ -33,14 +34,14 @@
   async function startWithTestData() {
     busy = true;
     try { await app.addTestData(demoEntries()); }
-    catch { error = "The app could not add the test data. Try again."; busy = false; }
+    catch { error = t("The app could not add the test data. Try again."); busy = false; }
   }
 
   async function finish() {
     error = "";
     const len = cycleLen === "" ? null : Number(cycleLen);
-    if (len !== null && (!Number.isInteger(len) || len < 20 || len > 45)) return void (error = "Enter a cycle length between 20 and 45 days.");
-    if (lastStart && (lastStart > t || diffDays(lastStart, t) > 365)) return void (error = "Pick a day within the last year.");
+    if (len !== null && (!Number.isInteger(len) || len < 20 || len > 45)) return void (error = t("Enter a cycle length between 20 and 45 days."));
+    if (lastStart && (lastStart > now || diffDays(lastStart, now) > 365)) return void (error = t("Pick a day within the last year."));
     busy = true;
     try {
       await app.create(pass || undefined);
@@ -49,12 +50,12 @@
         const n = app.settings.defaultPeriodLength;
         for (let i = 0; i < n; i++) {
           const d = addDays(lastStart, i);
-          if (d > t) break;
+          if (d > now) break;
           await app.saveDay({ date: d, flow: "medium", tags: [], updatedAt: Date.now() });
         }
       }
     } catch {
-      error = "The app could not save your choices. Try again.";
+      error = t("The app could not save your choices. Try again.");
       busy = false;
     }
   }
@@ -63,7 +64,7 @@
 <div class="wrap">
   <header>
     <span class="brand">{APP_NAME}</span>
-    <ol class="dots" aria-label="Step {step + 1} of 3">
+    <ol class="dots" aria-label={t("Step {n} of 3", { n: step + 1 })}>
       {#each [0, 1, 2] as i}<li class:on={i === step} class:past={i < step}></li>{/each}
     </ol>
   </header>
@@ -74,37 +75,37 @@
 
       {#if step === 0}
         <Glass pad="20px">
-          <p class="lead">Everything you log stays on this phone. The app sends nothing anywhere.</p>
+          <p class="lead">{t("Everything you log stays on this phone. The app sends nothing anywhere.")}</p>
           <ul>
-            <li>It has no account and no server.</li>
-            <li>It makes no network requests.</li>
-            <li>You hold the only copy. Save a backup file now and then.</li>
+            <li>{t("It has no account and no server.")}</li>
+            <li>{t("It makes no network requests.")}</li>
+            <li>{t("You hold the only copy. Save a backup file now and then.")}</li>
           </ul>
         </Glass>
         <InstallHint />
       {:else if step === 1}
         <Glass>
-          <p class="lead">A passphrase is optional. With one, the app asks for it each time you open it.</p>
+          <p class="lead">{t("A passphrase is optional. With one, the app asks for it each time you open it.")}</p>
           <form class="stack" onsubmit={(e) => { e.preventDefault(); next(); }}>
-            <label class="s-field"><span class="s-label">Passphrase</span>
-              <input class="s-input" type="password" autocomplete="new-password" bind:value={pass} placeholder="Leave empty to skip" /></label>
+            <label class="s-field"><span class="s-label">{t("Passphrase")}</span>
+              <input class="s-input" type="password" autocomplete="new-password" bind:value={pass} placeholder={t("Leave empty to skip")} /></label>
             {#if pass}
-              <label class="s-field"><span class="s-label">Repeat passphrase</span>
+              <label class="s-field"><span class="s-label">{t("Repeat passphrase")}</span>
                 <input class="s-input" type="password" autocomplete="new-password" bind:value={pass2} /></label>
             {/if}
-            <button hidden type="submit">Continue</button>
+            <button hidden type="submit">{t("Continue")}</button>
           </form>
         </Glass>
         <Glass class="warn">
-          <p><strong>Nobody can recover a lost passphrase.</strong> The app has no reset and no copy of it. If you forget it, your data is gone.</p>
+          <p><strong>{t("Nobody can recover a lost passphrase.")}</strong> {t("The app has no reset and no copy of it. If you forget it, your data is gone.")}</p>
         </Glass>
       {:else}
         <Glass>
-          <p class="lead">Both answers are optional. They give the first predictions a start.</p>
+          <p class="lead">{t("Both answers are optional. They give the first predictions a start.")}</p>
           <div class="stack">
-            <label class="s-field"><span class="s-label">First day of your last period</span>
-              <input class="s-input" type="date" bind:value={lastStart} max={t} min={addDays(t, -365)} /></label>
-            <label class="s-field"><span class="s-label">Usual cycle length in days</span>
+            <label class="s-field"><span class="s-label">{t("First day of your last period")}</span>
+              <input class="s-input" type="date" bind:value={lastStart} max={now} min={addDays(now, -365)} /></label>
+            <label class="s-field"><span class="s-label">{t("Usual cycle length in days")}</span>
               <input class="s-input" type="number" inputmode="numeric" min="20" max="45" placeholder="28" bind:value={cycleLen} /></label>
           </div>
         </Glass>
@@ -117,13 +118,13 @@
   <footer>
     {#if step < 2}
       <button class="s-btn primary block" onclick={next}>
-        {step === 1 ? (pass ? "Set passphrase and continue" : "Continue without passphrase") : "Continue"}
+        {step === 1 ? (pass ? t("Set passphrase and continue") : t("Continue without passphrase")) : t("Continue")}
       </button>
     {:else}
-      <button class="s-btn primary block" disabled={busy} onclick={finish}>{busy ? "Preparing" : "Start tracking"}</button>
+      <button class="s-btn primary block" disabled={busy} onclick={finish}>{busy ? t("Preparing") : t("Start tracking")}</button>
     {/if}
-    {#if step === 0 && TEST_HOST}<button class="s-btn block" disabled={busy} onclick={startWithTestData}>Start with test data</button>{/if}
-    {#if step > 0}<button class="s-btn quiet block" disabled={busy} onclick={() => { error = ""; step -= 1; }}>Back</button>{/if}
+    {#if step === 0 && TEST_HOST}<button class="s-btn block" disabled={busy} onclick={startWithTestData}>{t("Start with test data")}</button>{/if}
+    {#if step > 0}<button class="s-btn quiet block" disabled={busy} onclick={() => { error = ""; step -= 1; }}>{t("Back")}</button>{/if}
   </footer>
 </div>
 

@@ -1,38 +1,39 @@
 <!-- Today card for pregnancy mode. No props. Renders nothing until a pregnancy is saved with PregnancySetup. -->
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t, fmtDay } from "../i18n/index.svelte";
   import Glass from "../ui/Glass.svelte";
   import { isPregnancy, pregnancyInfo } from "./modes";
 
   const saved = $derived(app.extra<unknown>("pregnancy"));
   const info = $derived(isPregnancy(saved) ? pregnancyInfo(saved.lmp, app.today) : null);
   const R = 52, C = 2 * Math.PI * R;
-  const nice = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const ordinal = ["first", "second", "third"];
+  const nice = (d: string) => fmtDay(d, { day: "numeric", month: "long", year: "numeric" });
+  const trimester = (n: number) => (n === 1 ? t("First trimester") : n === 2 ? t("Second trimester") : t("Third trimester"));
 </script>
 
 {#if info}
-  <Glass class="pc" aria-label="Pregnancy">
+  <Glass class="pc" aria-label={t("Pregnancy")}>
     <div class="row">
-      <svg viewBox="0 0 120 120" width="116" height="116" role="img" aria-label="{Math.round(info.progress * 100)} percent of the pregnancy">
+      <svg viewBox="0 0 120 120" width="116" height="116" role="img" aria-label={t("{n} percent of the pregnancy", { n: Math.round(info.progress * 100) })}>
         <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="9" />
         <circle cx="60" cy="60" r={R} fill="none" stroke="var(--bloom-soft)" stroke-width="9" stroke-linecap="round"
           stroke-dasharray={C} stroke-dashoffset={C * (1 - info.progress)} transform="rotate(-90 60 60)" />
         <text x="60" y="58" text-anchor="middle" class="display big">{info.week}</text>
-        <text x="60" y="78" text-anchor="middle" class="small">weeks</text>
+        <text x="60" y="78" text-anchor="middle" class="small">{t("weeks")}</text>
       </svg>
       <div class="txt">
-        <div class="head">Week {info.week}, day {info.day}</div>
-        <div class="sub">{ordinal[info.trimester - 1][0].toUpperCase() + ordinal[info.trimester - 1].slice(1)} trimester</div>
-        <div class="due">Due {nice(info.dueDate)}</div>
+        <div class="head">{t("Week {week}, day {day}", { week: info.week, day: info.day })}</div>
+        <div class="sub">{trimester(info.trimester)}</div>
+        <div class="due">{t("Due {date}", { date: nice(info.dueDate) })}</div>
         <div class="left">
-          {#if info.daysLeft > 0}{info.daysLeft} {info.daysLeft === 1 ? "day" : "days"} to go
-          {:else if info.daysLeft === 0}Due today
-          {:else}{-info.daysLeft} {info.daysLeft === -1 ? "day" : "days"} past the due date{/if}
+          {#if info.daysLeft > 0}{info.daysLeft === 1 ? t("1 day to go") : t("{n} days to go", { n: info.daysLeft })}
+          {:else if info.daysLeft === 0}{t("Due today")}
+          {:else}{info.daysLeft === -1 ? t("1 day past the due date") : t("{n} days past the due date", { n: -info.daysLeft })}{/if}
         </div>
       </div>
     </div>
-    <p class="note">The due date is an estimate from your last period. An ultrasound can refine it.</p>
+    <p class="note">{t("The due date is an estimate from your last period. An ultrasound can refine it.")}</p>
   </Glass>
 {/if}
 

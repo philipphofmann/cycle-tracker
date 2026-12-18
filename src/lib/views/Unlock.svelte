@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../state/app.svelte";
+  import { t } from "../i18n/index.svelte";
   import { APP_NAME } from "../brand";
   import { WrongPassphrase } from "../core/vault";
   import Glass from "../ui/Glass.svelte";
@@ -17,7 +18,7 @@
     try {
       await app.unlockWithPasskey();
     } catch {
-      keyError = "The passkey did not work. Enter your passphrase.";
+      keyError = t("The passkey did not work. Enter your passphrase.");
       busy = false;
       document.getElementById("unlock-pass")?.focus();
     }
@@ -25,13 +26,13 @@
 
   async function unlock(e: SubmitEvent) {
     e.preventDefault();
-    if (!pass) return void (error = "Enter your passphrase.");
+    if (!pass) return void (error = t("Enter your passphrase."));
     busy = true;
     error = "";
     try {
       await app.unlock(pass);
     } catch (err) {
-      error = err instanceof WrongPassphrase ? "That passphrase is wrong. Try again." : "The app could not open your data. Try again.";
+      error = err instanceof WrongPassphrase ? t("That passphrase is wrong. Try again.") : t("The app could not open your data. Try again.");
       pass = "";
       busy = false;
     }
@@ -43,16 +44,16 @@
   <h1 class="display">{APP_NAME}</h1>
   <Glass strong pad="22px">
     {#if hasKey}
-      <button class="s-btn primary block key" type="button" disabled={busy} onclick={viaPasskey}>Unlock with passkey</button>
+      <button class="s-btn primary block key" type="button" disabled={busy} onclick={viaPasskey}>{t("Unlock with passkey")}</button>
       {#if keyError}<p class="s-err keyerr" role="alert">{keyError}</p>{/if}
-      <p class="or" aria-hidden="true">or</p>
+      <p class="or" aria-hidden="true">{t("or")}</p>
     {/if}
     <form onsubmit={unlock}>
-      <label class="s-field"><span class="s-label">Passphrase</span>
+      <label class="s-field"><span class="s-label">{t("Passphrase")}</span>
         <!-- svelte-ignore a11y_autofocus -->
         <input id="unlock-pass" class="s-input" type="password" autocomplete="current-password" autofocus={!hasKey} bind:value={pass} aria-invalid={error ? "true" : undefined} /></label>
       {#if error}<p class="s-err" role="alert">{error}</p>{/if}
-      <button class={hasKey ? "s-btn block" : "s-btn primary block"} type="submit" disabled={busy}>{busy ? "Unlocking" : hasKey ? "Unlock with passphrase" : "Unlock"}</button>
+      <button class={hasKey ? "s-btn block" : "s-btn primary block"} type="submit" disabled={busy}>{busy ? t("Unlocking") : hasKey ? t("Unlock with passphrase") : t("Unlock")}</button>
     </form>
   </Glass>
 </div>

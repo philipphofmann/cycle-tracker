@@ -4,6 +4,7 @@
 
 import type { CustomTag, DayEntry, Flow } from "../core/model";
 import { CATEGORIES } from "../core/tags";
+import { t } from "../i18n/index.svelte";
 import { isISODate, type ISODate } from "../core/dates";
 
 export const MAX_FILE_CHARS = 20 * 1024 * 1024;
@@ -73,6 +74,15 @@ export function humanize(s: string): string {
   return t ? t[0].toUpperCase() + t.slice(1) : t;
 }
 
+/** Sentence for one kind of data that was not imported. Kinds ending in " records" name a record type from the file. */
+function skipNote(kind: string, n: number): string {
+  if (kind.endsWith(" records")) return t("{n} {kind} records not imported", { n, kind: kind.slice(0, -8) });
+  if (kind === "days beyond a 15 day period") return t("{n} days beyond a 15 day period not imported", { n });
+  if (kind === "unreadable flow values") return t("{n} unreadable flow values not imported", { n });
+  if (kind === "app settings") return t("{n} app settings not imported", { n });
+  return t("{n} {kind} not imported", { n, kind });
+}
+
 export class Builder {
   days = new Map<ISODate, DayEntry>();
   custom = new Map<string, CustomTag>();
@@ -137,8 +147,8 @@ export class Builder {
   finish(source: string): { source: string; data: { days: DayEntry[]; customTags: CustomTag[] }; skipped: string[]; skippedRows: number } | null {
     if (this.days.size === 0) return null;
     const skipped: string[] = [];
-    if (this.skippedRows > 0) skipped.push(`${this.skippedRows} rows with an invalid or missing date`);
-    for (const [kind, n] of [...this.notes].sort((a, b) => b[1] - a[1])) skipped.push(`${n} ${kind} not imported`);
+    if (this.skippedRows > 0) skipped.push(t("{n} rows with an invalid or missing date", { n: this.skippedRows }));
+    for (const [kind, n] of [...this.notes].sort((a, b) => b[1] - a[1])) skipped.push(skipNote(kind, n));
     const days = [...this.days.values()].sort((a, b) => a.date.localeCompare(b.date));
     return { source, data: { days, customTags: [...this.custom.values()] }, skipped, skippedRows: this.skippedRows };
   }

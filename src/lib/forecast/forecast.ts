@@ -4,6 +4,7 @@ import type { Period } from "../core/cycles";
 import type { DayEntry } from "../core/model";
 import { tagLabel } from "../core/tags";
 import { cycleDayOf } from "../insights/calc";
+import { t, i18n } from "../i18n/index.svelte";
 
 export const MIN_CYCLES = 3;
 export const MAX_CYCLES = 6;
@@ -26,16 +27,16 @@ export interface Forecast { cycles: number; lines: ForecastLine[] }
 const FEEL = ["pain.", "mood.", "energy.", "sleep.", "body.", "digestion.", "peri.", "custom."];
 const GOOD = new Set(["mood.happy", "mood.calm", "energy.high", "energy.normal", "sleep.good", "digestion.great"]);
 
-const LABELS: Record<string, string> = {
-  "energy.low": "Low energy",
-  "energy.exhausted": "Exhaustion",
-  "mood.sensitive": "Sensitive mood",
-  "mood.sad": "Sad mood",
-  "mood.anxious": "Anxious mood",
-  "mood.irritable": "Irritable mood",
-  "sleep.short": "Short sleep",
-  "sleep.restless": "Restless sleep",
-  "body.acne": "Skin breakout",
+const LABELS: Record<string, () => string> = {
+  "energy.low": () => t("Low energy"),
+  "energy.exhausted": () => t("Exhaustion"),
+  "mood.sensitive": () => t("Sensitive mood"),
+  "mood.sad": () => t("Sad mood"),
+  "mood.anxious": () => t("Anxious mood"),
+  "mood.irritable": () => t("Irritable mood"),
+  "sleep.short": () => t("Short sleep"),
+  "sleep.restless": () => t("Restless sleep"),
+  "body.acne": () => t("Skin breakout"),
 };
 
 export function isForecastTag(id: string): boolean {
@@ -43,23 +44,26 @@ export function isForecastTag(id: string): boolean {
 }
 
 export function forecastLabel(id: string, custom: { id: string; label: string }[] = []): string {
-  return LABELS[id] ?? tagLabel(id, custom);
+  return LABELS[id]?.() ?? tagLabel(id, custom);
 }
 
 /** "Cramps", "Cramps and bloating", "Cramps, bloating and cravings". */
 export function joinLabels(labels: string[]): string {
-  const l = labels.map((s, i) => (i === 0 ? s : s.charAt(0).toLowerCase() + s.slice(1)));
+  // German nouns keep their capital letter. English labels continue in lower case.
+  const l = labels.map((s, i) => (i === 0 || i18n.lang !== "en" ? s : s.charAt(0).toLowerCase() + s.slice(1)));
   if (l.length <= 1) return l.join("");
-  return l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+  return t("{head} and {last}", { head: l.slice(0, -1).join(", "), last: l[l.length - 1] });
 }
 
 export function whenText(offset: number): string {
-  return offset === 1 ? "tomorrow" : "in " + offset + " days";
+  return offset === 1 ? t("tomorrow") : t("in {n} days", { n: offset });
 }
 
 export function lineText(line: ForecastLine, custom: { id: string; label: string }[] = []): string {
   const what = joinLabels(line.tags.map((t) => forecastLabel(t, custom)));
-  return what + (line.strong ? " likely " : " often ") + whenText(line.offset);
+  const n = line.offset;
+  if (line.strong) return n === 1 ? t("{what} likely tomorrow", { what }) : t("{what} likely in {n} days", { what, n });
+  return n === 1 ? t("{what} often tomorrow", { what }) : t("{what} often in {n} days", { what, n });
 }
 
 /**

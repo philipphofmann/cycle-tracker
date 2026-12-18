@@ -7,6 +7,7 @@
   import Glass from "../ui/Glass.svelte";
   import { tagLabel } from "../core/tags";
   import { LUTEAL } from "../core/cycles";
+  import { t } from "../i18n/index.svelte";
   import {
     GRID_DAYS, buildPatterns, needMoreText, peakWindow, rowSentence, topSentences, typicalOvulationDay,
   } from "./patterns";
@@ -28,7 +29,7 @@
 
   const summary = $derived(
     data.rows.length
-      ? "Grid of " + data.rows.length + " symptoms over cycle days 1 to " + GRID_DAYS + ", from " + data.used + " cycles. " +
+      ? t("Grid of {rows} symptoms over cycle days 1 to {days}, from {used} cycles.", { rows: data.rows.length, days: GRID_DAYS, used: data.used }) + " " +
         sentences.map((s) => s.text).join(" ")
       : "",
   );
@@ -36,31 +37,31 @@
 
 {#if !hidden}
   <section class="patterns" aria-labelledby="sp-h">
-    <h2 id="sp-h">Symptom patterns</h2>
+    <h2 id="sp-h">{t("Symptom patterns")}</h2>
     {#if data.completed < 2}
       <Glass pad="16px"><p class="plain">{needMoreText(data.completed)}</p></Glass>
     {:else if data.rows.length === 0}
-      <Glass pad="16px"><p class="plain">No symptoms logged on cycle days 1 to {GRID_DAYS} yet.</p></Glass>
+      <Glass pad="16px"><p class="plain">{t("No symptoms logged on cycle days 1 to {days} yet.", { days: GRID_DAYS })}</p></Glass>
     {:else}
       <Glass pad="10px 8px 8px">
         <p class="sr" id="sp-sum">{summary}</p>
-        <div role="group" aria-label="Symptoms by cycle day" aria-describedby="sp-sum">
+        <div role="group" aria-label={t("Symptoms by cycle day")} aria-describedby="sp-sum">
           <svg viewBox="0 0 360 40" class="axis" aria-hidden="true">
             {#each TICKS as d}<text x={x(d) + step / 2} y="10" class="tick" text-anchor="middle">{d}</text>{/each}
             {#if data.periodLength}
               <rect x={x(1)} y="18" width={data.periodLength * step - GAP} height="4" rx="2" fill="var(--bloom)" />
-              <text x={x(1)} y="36" class="mark" fill="var(--bloom-soft)">Period {data.periodLength} {data.periodLength === 1 ? "day" : "days"}</text>
+              <text x={x(1)} y="36" class="mark" fill="var(--bloom-soft)">{data.periodLength === 1 ? t("Period 1 day") : t("Period {n} days", { n: data.periodLength })}</text>
             {/if}
             {#if ovulation}
               <path d="M{x(ovulation.day) + step / 2} 15 l5 5 l-5 5 l-5 -5 z" fill="var(--pearl)" />
-              <text x={x(ovulation.day) + step / 2} y="36" class="mark" fill="var(--pearl)" text-anchor={ovulation.day > 28 ? "end" : "middle"}>{ovulation.estimated ? "Ovulation about day " : "Ovulation day "}{ovulation.day}</text>
+              <text x={x(ovulation.day) + step / 2} y="36" class="mark" fill="var(--pearl)" text-anchor={ovulation.day > 28 ? "end" : "middle"}>{ovulation.estimated ? t("Ovulation about day {n}", { n: ovulation.day }) : t("Ovulation day {n}", { n: ovulation.day })}</text>
             {/if}
           </svg>
-          <p class="axislbl">Cycle day</p>
+          <p class="axislbl">{t("Cycle day")}</p>
           {#each data.rows as r (r.id)}
             {@const on = selected === r.id}
             <button class="trow" class:on aria-pressed={on} onclick={() => (selected = on ? null : r.id)}>
-              <span class="tname">{labelOf(r.id)}<span class="cnt">{r.cycles} of {data.used} cycles</span></span>
+              <span class="tname">{labelOf(r.id)}<span class="cnt">{t("{n} of {total} cycles", { n: r.cycles, total: data.used })}</span></span>
               <svg viewBox="0 0 360 18" aria-hidden="true">
                 {#if data.periodLength}<rect x={x(1)} y="0" width={data.periodLength * step - GAP} height="18" rx="3" fill="var(--bloom)" opacity="0.1" />{/if}
                 {#if ovulation}<rect x={x(ovulation.day)} y="0" width={step - GAP} height="18" rx="3" fill="var(--pearl)" opacity="0.14" />{/if}
@@ -76,8 +77,8 @@
           <p class="detail" aria-live="polite">{rowSentence(selectedRow, labelOf(selectedRow.id), data.reached, peakWindow(selectedRow, data.reached))}</p>
         {/if}
         <div class="legend">
-          <span class="ramp" aria-hidden="true"></span>Few cycles to all cycles
-          <span class="band">Based on {data.used} {data.used === 1 ? "cycle" : "cycles"}. Tap a row for details.</span>
+          <span class="ramp" aria-hidden="true"></span>{t("Few cycles to all cycles")}
+          <span class="band">{data.used === 1 ? t("Based on 1 cycle. Tap a row for details.") : t("Based on {n} cycles. Tap a row for details.", { n: data.used })}</span>
         </div>
       </Glass>
       {#if sentences.length}
@@ -85,7 +86,7 @@
           {#each sentences as s (s.id)}<li>{s.text}</li>{/each}
         </ul>
       {:else}
-        <p class="note">No symptom repeats on the same day yet. Keep logging.</p>
+        <p class="note">{t("No symptom repeats on the same day yet. Keep logging.")}</p>
       {/if}
     {/if}
   </section>

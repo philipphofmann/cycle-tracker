@@ -2,6 +2,7 @@
 // period. It holds no other data. Colors come from the CSS variables, with the same values as fallback.
 
 import type { DayInfo, Phase } from "../core/cycles";
+import { t } from "../i18n/index.svelte";
 import { PHASE_COLOR, PHASE_LABEL } from "../ui/phase";
 
 export interface CardText {
@@ -12,15 +13,15 @@ export interface CardText {
 
 /** The words on the card. Pure, so tests can check them. */
 export function cardText(info: Pick<DayInfo, "phase" | "cycleDay" | "daysUntilPeriod">): CardText {
-  const phase = info.phase === "unknown" ? "No cycle yet" : PHASE_LABEL[info.phase];
-  const day = info.cycleDay != null ? `Day ${info.cycleDay}` : null;
+  const phase = info.phase === "unknown" ? t("No cycle yet") : t(PHASE_LABEL[info.phase]);
+  const day = info.cycleDay != null ? t("Day {n}", { n: info.cycleDay }) : null;
   const n = info.daysUntilPeriod;
   let until: string | null = null;
   if (n != null) {
-    if (n === 0) until = "Period expected today";
-    else if (n === 1) until = "Period in 1 day";
-    else if (n > 1) until = `Period in ${n} days`;
-    else until = n === -1 ? "Period is 1 day late" : `Period is ${-n} days late`;
+    if (n === 0) until = t("Period expected today");
+    else if (n === 1) until = t("Period in 1 day");
+    else if (n > 1) until = t("Period in {n} days", { n });
+    else until = n === -1 ? t("Period is 1 day late") : t("Period is {n} days late", { n: -n });
   }
   return { phase, day, until };
 }
@@ -48,7 +49,7 @@ export async function renderShareCard(info: Pick<DayInfo, "phase" | "cycleDay" |
   c.width = c.height = SIZE;
   const g = c.getContext("2d");
   if (!g) throw new Error("Canvas is not available.");
-  const t = cardText(info);
+  const txt = cardText(info);
   const color = phaseColor(info.phase);
   const ui = getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim() || "system-ui, sans-serif";
   const display = getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "ui-serif, Georgia, serif";
@@ -92,17 +93,17 @@ export async function renderShareCard(info: Pick<DayInfo, "phase" | "cycleDay" |
   g.fill();
   g.fillStyle = cssVar("--text");
   g.font = `600 52px ${ui}`;
-  g.fillText(t.phase, x + 120, y + 138, w - 180);
+  g.fillText(txt.phase, x + 120, y + 138, w - 180);
 
   // Cycle day.
-  if (t.day) {
+  if (txt.day) {
     g.font = `400 190px ${display}`;
-    g.fillText(t.day, x + 70, y + 380, w - 140);
+    g.fillText(txt.day, x + 70, y + 380, w - 140);
   }
-  if (t.until) {
+  if (txt.until) {
     g.fillStyle = "rgba(247,238,248,0.72)";
     g.font = `500 56px ${ui}`;
-    g.fillText(t.until, x + 74, y + h - 90, w - 140);
+    g.fillText(txt.until, x + 74, y + h - 90, w - 140);
   }
   return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error("The card could not be drawn."))), "image/png"));
 }
