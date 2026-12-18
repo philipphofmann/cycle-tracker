@@ -1,0 +1,10 @@
+{
+  // Static site on Cloudflare Workers. Deploy with "pnpm build && pnpm dlx wrangler deploy".
+  "name": "ovavis-website",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [
+    { "pattern": "ovavis.com", "custom_domain": true },
+    { "pattern": "www.ovavis.com", "custom_domain": true }
+  ]
+}

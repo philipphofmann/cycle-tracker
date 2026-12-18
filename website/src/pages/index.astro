@@ -1,0 +1,230 @@
+---
+import '../styles/global.css';
+import ScrollMotion from '../components/ScrollMotion.astro';
+
+const APP = 'https://app.ovavis.com';
+const GH = 'https://github.com/philipphofmann/cycle-tracker';
+
+const privacy = [
+  { t: 'No account', d: 'Open the app and start. It asks for no sign-up and no email.' },
+  { t: 'No server', d: 'The app makes no network requests after it loads. A Content Security Policy allows connections only to its own address.' },
+  { t: 'Encrypted on the device', d: 'Your data sits in IndexedDB, encrypted with WebCrypto. A passphrase or a passkey locks it.' },
+  { t: 'Backups you hold', d: 'You export a backup file and keep it where you want. Backups can be encrypted.' },
+];
+
+const phones = [
+  { src: '/shots/today.png', t: 'Today', d: 'The cycle ring shows your day of cycle, your phase and your next period.', alt: 'The Today screen with the cycle ring on day 12 and the text Period in 18 days' },
+  { src: '/shots/calendar.png', t: 'Calendar', d: 'Look 12 months ahead. Periods, the fertile window and ovulation show as predictions.', alt: 'The Calendar screen with colored days for period, fertile window and ovulation' },
+  { src: '/shots/insights.png', t: 'Insights', d: 'See cycle history, symptom patterns, and mood and energy by phase.', alt: 'The Insights screen with average cycle length and a cycle history chart' },
+];
+
+const features = [
+  { t: 'Log your day', d: 'Record symptoms and mood. Add temperature and ovulation tests.' },
+  { t: 'Understand your cycle', d: 'Insights show cycle length, symptom patterns and cycle health notes.' },
+  { t: 'Fit your stage of life', d: 'Switch to conceive, pregnancy or perimenopause mode.' },
+  { t: 'Track the pill', d: 'The pill tracker follows each pack. Calendar reminders arrive as an ICS file.' },
+  { t: 'Share with your doctor', d: 'Create a doctor report as a PDF on your phone.' },
+  { t: 'Move in from another app', d: 'Import your history from Clue, Flo, drip and Mensinator.' },
+  { t: 'Lock it', d: 'Use a passphrase or a passkey. Export encrypted backups.' },
+  { t: 'Use it offline', d: 'The app loads once and then works without a connection.' },
+];
+
+const faq = [
+  { q: 'Does Ovavis send my data anywhere?', a: 'No. All data stays on your phone. The app has no account and no server. It makes no network requests after it loads.' },
+  { q: 'What happens if I lose my phone?', a: 'Your phone holds the only copy. Export a backup in You now and then and store the file somewhere safe. You can import it on a new phone.' },
+  { q: 'Can I use Ovavis as birth control?', a: 'No. Predictions are estimates. Ovavis cannot prevent pregnancy.' },
+  { q: 'Can I bring my data from another app?', a: 'Yes. Ovavis imports files from Clue, Flo, drip and Mensinator.' },
+  { q: 'Why is it a web app?', a: 'It installs from the browser, so it needs no app store account. It runs on iPhone and Android.' },
+  { q: 'Why do I need to use the Home Screen app?', a: 'Data in the browser tab and in the Home Screen app are separate. Add Ovavis to the Home Screen first and use only that copy.' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <title>Ovavis, a private period tracker</title>
+    <meta name="description" content="Ovavis is a private period tracker for iPhone and Android. All data stays on your phone. No account, no server, open source." />
+    <meta name="theme-color" content="#fbfaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#170d22" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="#top"><img src="/app-icon.png" width="32" height="32" alt="" />Ovavis</a>
+        <nav class="nav" aria-label="Main">
+          <a href="#privacy">Privacy</a>
+          <a href="#features">Features</a>
+          <a href="#install">Install</a>
+          <a href="#open-source">Open source</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="header-tools">
+          <button type="button" class="glass-pill menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+        </div>
+      </div>
+      <div class="menu-panel" id="menu">
+        <a href="#privacy">Privacy</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#open-source">Open source</a>
+        <a href="#faq">FAQ</a>
+        <a href={APP}>Open the app</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero-band" id="top">
+        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="wrap hero">
+          <img class="hero-icon" src="/app-icon.png" width="120" height="120" alt="The Ovavis icon, a satin ring with a pink V" />
+          <h1>A period tracker that keeps your data <span class="grad">on your phone</span></h1>
+          <p class="lede">Ovavis tracks your cycle, predicts your next period and shows patterns in your history. It has no account and no server. Your data never leaves the device.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href={APP}>Open the app</a>
+            <a class="btn-ghost" href="#install">Install on your phone</a>
+          </div>
+          <p class="hero-note">Free and open source. Works on iPhone and Android. Predictions are estimates and are not birth control.</p>
+        </div>
+      </div>
+
+      <section id="privacy">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>Your data stays <span class="grad">with you</span></h2>
+            <p>Cycle data is some of the most personal data there is. Ovavis keeps it in one place, on your phone.</p>
+          </div>
+          <div class="grid four">
+            {privacy.map((p) => (
+              <div class="card glass-card" data-reveal>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>Everything you need to follow your cycle</h2>
+            <p>These are real screens from the app, with demo data.</p>
+          </div>
+          <div class="phones">
+            {phones.map((p) => (
+              <figure class="phone" data-reveal>
+                <img src={p.src} width="720" height="1561" alt={p.alt} />
+                <figcaption><strong>{p.t}</strong>{p.d}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="grid four features">
+            {features.map((f) => (
+              <div class="card glass-card" data-reveal>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+              </div>
+            ))}
+          </div>
+          <p class="notice glass-card" data-reveal><strong>Predictions are estimates.</strong> Ovavis is not birth control. Do not use it to avoid pregnancy.</p>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>Install Ovavis in a minute</h2>
+            <p>Ovavis runs in the browser and installs to your Home Screen. It needs no app store.</p>
+          </div>
+          <div class="grid two">
+            <div class="card glass-card" data-reveal>
+              <h3>iPhone</h3>
+              <ol class="steps">
+                <li>Open app.ovavis.com in Safari.</li>
+                <li>Tap the Share button.</li>
+                <li>Tap Add to Home Screen.</li>
+                <li>Open Ovavis from the Home Screen.</li>
+              </ol>
+            </div>
+            <div class="card glass-card" data-reveal>
+              <h3>Android</h3>
+              <ol class="steps">
+                <li>Open app.ovavis.com in Chrome.</li>
+                <li>Tap the menu button with three dots.</li>
+                <li>Tap Install app or Add to Home screen.</li>
+                <li>Open Ovavis from the Home Screen.</li>
+              </ol>
+            </div>
+          </div>
+          <p class="install-note" data-reveal>Data in the browser tab and in the Home Screen app are separate. Use the Home Screen app from the start. Save a backup file in You now and then, because your phone holds the only copy.</p>
+          <div class="hero-actions" data-reveal>
+            <a class="btn-primary" href={APP}>Open the app</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="open-source">
+        <div class="wrap">
+          <div class="card glass-card" style="padding: clamp(28px, 5vw, 56px)" data-reveal>
+            <h2>Open source, so you can check</h2>
+            <p class="lede">You do not have to trust our word on privacy. The full code is public on GitHub. Read it, search it for network calls and build it yourself.</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href={GH}>View the source</a>
+              <a class="btn-ghost" href={GH + '/issues'}>Report an issue</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>Questions</h2>
+          </div>
+          <div class="faq">
+            {faq.map((f) => (
+              <details class="glass-card" data-reveal>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <a class="brand" href="#top"><img src="/app-icon.png" width="32" height="32" alt="" />Ovavis</a>
+          <p>A private period tracker. Predictions are estimates and are not birth control.</p>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href={APP}>Open the app</a>
+          <a href="#install">Install</a>
+          <a href={GH}>GitHub</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+    </footer>
+
+    <ScrollMotion />
+    <script is:inline>
+      (() => {
+        const btn = document.querySelector('.menu-btn');
+        const panel = document.getElementById('menu');
+        const set = (open) => { panel.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Menu'; };
+        btn.addEventListener('click', () => set(!panel.classList.contains('is-open')));
+        panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+        addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+      })();
+    </script>
+  </body>
+</html>
