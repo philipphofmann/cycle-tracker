@@ -5,8 +5,8 @@ import { dayInfo, type Cycle, type Period, type Phase, type PredictedCycle, type
 import type { CustomTag, DayEntry } from "../core/model";
 import { tagLabel } from "../core/tags";
 
-export const NORMAL_MIN = 21;
-export const NORMAL_MAX = 35;
+export { NORMAL_MIN, NORMAL_MAX } from "../insights/calc";
+import { NORMAL_MIN, NORMAL_MAX } from "../insights/calc";
 export type RangeCount = 3 | 6 | 12;
 
 export interface ReportCycle { start: ISODate; length: number; periodLength: number; flagged: boolean }

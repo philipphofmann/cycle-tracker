@@ -17,6 +17,9 @@ export function demoEntries(): DayEntry[] {
     out.push({ date: addDays(start, 12), tags: ["body.bloating"], updatedAt: 0 });
     out.push({ date: addDays(start, 14), tags: ["energy.low"], updatedAt: 0 });
     out.push({ date: addDays(start, 24), tags: ["body.bloating", "mood.irritable", "body.cravings"], updatedAt: 0 });
+    // Mood, energy and sleep across the cycle, so the phase trends have something to show.
+    for (const d of [6, 8, 10]) out.push({ date: addDays(start, d), tags: [pick(["mood.happy", "mood.calm"], c + d), "energy.high", "sleep.good"], updatedAt: 0 });
+    for (const d of [20, 22, 26]) out.push({ date: addDays(start, d), tags: [pick(["mood.calm", "mood.sensitive"], c + d), pick(["energy.low", "energy.normal"], c + d), pick(["sleep.restless", "sleep.good"], c + d + 1)], updatedAt: 0 });
     if (c >= 3) {
       // Daily temperatures with a rise the day after ovulation. The newest cycle is still before it.
       const len = c < lens.length ? lens[c] : 11;

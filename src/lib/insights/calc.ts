@@ -2,8 +2,9 @@ import { diffDays, type ISODate } from "../core/dates";
 import type { Cycle, Period, Phase } from "../core/cycles";
 import type { DayEntry } from "../core/model";
 
-export const NORMAL_MIN = 21;
-export const NORMAL_MAX = 35;
+// Same range as the cycle health notes. See src/lib/health/health.ts for the sources.
+export { LENGTH_MIN as NORMAL_MIN, LENGTH_MAX as NORMAL_MAX } from "../health/health";
+import { LENGTH_MIN as NORMAL_MIN, LENGTH_MAX as NORMAL_MAX } from "../health/health";
 export const GRID_DAYS = 35;
 export const TOP_TAGS = 8;
 export const BBT_MIN_POINTS = 5;

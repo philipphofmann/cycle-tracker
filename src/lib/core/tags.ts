@@ -8,7 +8,7 @@ const t = (cat: string, items: Record<string, string>): TagDef[] =>
 export const CATEGORIES: Category[] = [
   { id: "pain", label: "Pain", tags: t("pain", { cramps: "Cramps", headache: "Headache", backache: "Lower back", breasts: "Tender breasts", ovulation: "Ovulation pain", joints: "Joints" }) },
   { id: "mood", label: "Mood", tags: t("mood", { happy: "Happy", calm: "Calm", sensitive: "Sensitive", sad: "Sad", anxious: "Anxious", irritable: "Irritable", pms: "PMS" }) },
-  { id: "energy", label: "Energy", tags: t("energy", { high: "Energized", normal: "Normal", low: "Low", exhausted: "Exhausted" }) },
+  { id: "energy", label: "Energy", tags: t("energy", { high: "Energized", normal: "Normal", low: "Low energy", exhausted: "Exhausted" }) },
   { id: "sleep", label: "Sleep", tags: t("sleep", { good: "Slept well", short: "Too little", restless: "Restless", insomnia: "Insomnia" }) },
   { id: "body", label: "Body", tags: t("body", { bloating: "Bloating", acne: "Skin breakout", nausea: "Nausea", cravings: "Cravings", hot_flash: "Hot flash", night_sweat: "Night sweats" }) },
   { id: "digestion", label: "Digestion", tags: t("digestion", { great: "Great", constipated: "Constipated", diarrhea: "Diarrhea", gassy: "Gassy" }) },

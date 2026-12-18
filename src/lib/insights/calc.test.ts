@@ -18,7 +18,7 @@ describe("insights", () => {
     expect(s).toEqual({ cycleLength: 30, periodLength: 4.5, variation: 2, count: 2 });
   });
   it("flags cycles outside 21 to 35", () => {
-    expect([20, 21, 35, 36].map(isOutsideNormal)).toEqual([true, false, false, true]);
+    expect([23, 24, 38, 39].map(isOutsideNormal)).toEqual([true, false, false, true]);
   });
   it("counts missing periods", () => {
     expect([0, 1, 2, 5].map(periodsMissing)).toEqual([2, 1, 0, 0]);
