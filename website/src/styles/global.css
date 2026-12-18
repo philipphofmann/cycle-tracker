@@ -141,11 +141,11 @@ body::after {
 .btn-ghost:hover, .glass-pill:hover { background: var(--glass-hover); color: var(--ink); }
 .btn-primary:active, .btn-ghost:active, .glass-pill:active { transform: scale(0.97); }
 
+/* Cards in the page sit on a calm background, so they need no backdrop blur.
+   Blur on many stacked cards made scrolling lag on phones, mostly in the FAQ. */
 .glass-card {
   border-radius: 24px;
   background: var(--card);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
   box-shadow: var(--card-shadow);
 }
 
