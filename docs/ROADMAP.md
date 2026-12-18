@@ -14,9 +14,9 @@ Features from Clue and other trackers that Ovavis could add. Update the status w
 | Drag the home ring through days | Day card shows logs or predictions for the selected day. |
 | Gestures | Swipe days in the log sheet and day card, scrub the cycle chart, swipe months, hold a calendar day, drag to mark a period. |
 | Import guide | Steps for Clue, Flo, drip and Mensinator on Welcome, in You and on the website. |
-| Birth control tracking | IUD, implant, ring, patch, injection with a home card and reminders. On test.ovavis.com first. |
-| Flow and pain chart | Period days of the last 6 cycles in Insights. On test.ovavis.com first. |
-| Phase explainers | Tap the phase on the ring or "About this phase". On test.ovavis.com first. |
+| Birth control tracking | IUD, implant, ring, patch, injection with a home card and reminders. |
+| Flow and pain chart | Period days of the last 6 cycles in Insights. |
+| Phase explainers | Tap the phase on the ring or "About this phase". |
 
 ## Next
 
