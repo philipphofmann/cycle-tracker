@@ -87,4 +87,5 @@
   .check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
   .check input { width: 22px; height: 22px; accent-color: var(--bloom); }
   .share { display: grid; gap: 14px; }
+  p + .s-btn { margin-top: 14px; }
 </style>

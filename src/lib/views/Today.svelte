@@ -177,7 +177,7 @@
     @keyframes from-right { from { opacity: 0; transform: translateX(24px); } }
     @keyframes from-left { from { opacity: 0; transform: translateX(-24px); } }
   }
-  .dot { display: grid; justify-items: center; gap: 3px; background: none; border: 0; padding: 0 0 2px; min-height: 44px; cursor: pointer; }
+  .dot { display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 0 0 2px; min-height: 44px; cursor: pointer; }
   .wd { font-size: 12px; color: var(--text-3); font-weight: 600; }
   .n {
     width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;

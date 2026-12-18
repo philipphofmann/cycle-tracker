@@ -16,6 +16,7 @@
   import PillSetup from "../pill/PillSetup.svelte";
   import PregnancySetup from "../modes/PregnancySetup.svelte";
   import { PasskeyUnsupported } from "../core/passkey";
+  import ImportGuide from "../import/ImportGuide.svelte";
   import ShareSection from "../share/ShareSection.svelte";
   import ReportSection from "../report/ReportSection.svelte";
   import NotifySection from "../notify/NotifySection.svelte";
@@ -261,6 +262,7 @@
             {#if !fileText && !pending}
               <p class="s-hint">{t("Restore a backup from this app or import a file from another app.")}</p>
               <button class="s-btn block" onclick={() => fileInput?.click()}>{t("Choose file to import")}</button>
+              <ImportGuide onimport={async (f) => { await app.importData({ days: f.data.days, customTags: f.data.customTags, settings: app.snapshot().settings }, "merge"); }} />
             {/if}
             {#if needsPass}
               <p class="s-hint">{t("{name} is encrypted. Enter its passphrase.", { name: fileText?.name ?? "" })}</p>
@@ -398,7 +400,7 @@
   .stack { display: grid; gap: 14px; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; }
   p { margin: 0; }
-  .name { display: flex; align-items: baseline; gap: 12px; }
+  .name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
   .name .display { font-size: 26px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
   legend { padding: 0; margin-bottom: 8px; }
@@ -411,7 +413,8 @@
   .seg label.on { background: var(--bloom); color: var(--ink); border-color: transparent; }
   .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .seg label:has(:focus-visible) { outline: 2px solid var(--pearl); outline-offset: 3px; }
-  .rows { display: grid; gap: 6px; margin-top: 14px; }
+  .modes { margin-bottom: 18px; }
+  .rows { display: grid; gap: 12px; }
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; }
   .switch .txt { display: grid; gap: 2px; }
   .switch .l { font-weight: 600; }

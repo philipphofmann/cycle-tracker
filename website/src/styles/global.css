@@ -263,6 +263,19 @@ section { padding: 56px 0; }
 .install-cta { margin: -12px 0 28px; }
 .install-note { margin-top: 24px; color: var(--ink-faint); font-size: 15.5px; max-width: 44em; }
 
+/* Switch from another app */
+.switch-grid { align-items: start; }
+.switch-app { padding: 0 24px; }
+.switch-app summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; }
+.switch-app summary::-webkit-details-marker { display: none; }
+.switch-name { font-weight: 650; font-size: 19px; letter-spacing: -0.02em; margin-right: auto; }
+.switch-file { padding: 4px 12px; border-radius: 999px; background: var(--glass); box-shadow: var(--glass-shadow); color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+.switch-app summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--ink-faint); transition: transform 0.25s var(--ease); }
+.switch-app[open] summary::after { transform: rotate(45deg); }
+.switch-body { padding-bottom: 22px; }
+.switch-note { margin-top: 14px; color: var(--ink-faint); font-size: 15px; }
+.switch-note a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* FAQ */
 .faq { display: grid; gap: 12px; max-width: 760px; }
 .faq details { padding: 0 24px; }

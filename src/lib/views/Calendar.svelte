@@ -110,7 +110,7 @@
     display: block; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--glass-edge);
     background: transparent; color: var(--text); font-weight: 600; font-size: 15px; cursor: pointer;
   }
-  .tog.on { background: var(--bloom); border-color: transparent; color: var(--ink); min-height: 48px; }
+  .tog.on { background: var(--bloom); border-color: transparent; color: var(--ink); }
   .hint { margin: 0 4px 12px; font-size: 14px; color: var(--text-2); }
   :global(.legend) { min-height: 36px; display: flex; align-items: center; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 12px; letter-spacing: -0.01em; color: var(--text-2); }

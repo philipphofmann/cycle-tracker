@@ -8,6 +8,8 @@
   import "../settings/form.css";
   import { TEST_HOST } from "../settings/env";
   import { demoEntries } from "../demo";
+  import ImportGuide from "../import/ImportGuide.svelte";
+  import type { ForeignImport } from "../import/index";
 
   const MIN_PASS = 8;
   const now = today();
@@ -19,6 +21,8 @@
   let cycleLen = $state("");
   let error = $state("");
   let busy = $state(false);
+  let showImport = $state(false);
+  let imported = $state<ForeignImport | null>(null);
 
   const titles = $derived([t("Your cycle stays with you"), t("Lock it if you like"), t("Where are you in your cycle")]);
 
@@ -28,6 +32,7 @@
       if (pass.length < MIN_PASS) return void (error = t("Use at least {n} characters.", { n: MIN_PASS }));
       if (pass !== pass2) return void (error = t("The two passphrases differ."));
     }
+    if (step === 1 && imported) return void finish();
     step += 1;
   }
 
@@ -35,6 +40,13 @@
     busy = true;
     try { await app.addTestData(demoEntries()); }
     catch { error = t("The app could not add the test data. Try again."); busy = false; }
+  }
+
+  /** Keeps the parsed days and goes to the passphrase step. finish() saves them after the vault exists. */
+  async function importFrom(f: ForeignImport) {
+    imported = f;
+    error = "";
+    step = 1;
   }
 
   async function finish() {
@@ -45,6 +57,7 @@
     busy = true;
     try {
       await app.create(pass || undefined);
+      if (imported) await app.importData({ days: imported.data.days, customTags: imported.data.customTags, settings: app.snapshot().settings }, "merge");
       if (len !== null) await app.updateSettings({ defaultCycleLength: len });
       if (lastStart) {
         const n = app.settings.defaultPeriodLength;
@@ -83,7 +96,11 @@
           </ul>
         </Glass>
         <InstallHint />
+        {#if showImport}<Glass pad="16px"><ImportGuide onimport={importFrom} /></Glass>{/if}
       {:else if step === 1}
+        {#if imported}
+          <p class="s-ok" role="status">{imported.data.days.length === 1 ? t("1 day from {app} is ready. The app saves it when you continue.", { app: imported.source }) : t("{n} days from {app} are ready. The app saves them when you continue.", { n: imported.data.days.length, app: imported.source })}</p>
+        {/if}
         <Glass>
           <p class="lead">{t("A passphrase is optional. With one, the app asks for it each time you open it.")}</p>
           <form class="stack" onsubmit={(e) => { e.preventDefault(); next(); }}>
@@ -117,12 +134,13 @@
 
   <footer>
     {#if step < 2}
-      <button class="s-btn primary block" onclick={next}>
+      <button class="s-btn primary block" disabled={busy} onclick={next}>
         {step === 1 ? (pass ? t("Set passphrase and continue") : t("Continue without passphrase")) : t("Continue")}
       </button>
     {:else}
       <button class="s-btn primary block" disabled={busy} onclick={finish}>{busy ? t("Preparing") : t("Start tracking")}</button>
     {/if}
+    {#if step === 0 && !showImport}<button class="s-btn quiet block" disabled={busy} onclick={() => (showImport = true)}>{t("Import from another app")}</button>{/if}
     {#if step === 0 && TEST_HOST}<button class="s-btn block" disabled={busy} onclick={startWithTestData}>{t("Start with test data")}</button>{/if}
     {#if step > 0}<button class="s-btn quiet block" disabled={busy} onclick={() => { error = ""; step -= 1; }}>{t("Back")}</button>{/if}
   </footer>

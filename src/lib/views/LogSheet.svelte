@@ -572,10 +572,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
+    justify-content: flex-start;
+    gap: 4px;
     height: 78px;
-    padding: 0 2px;
+    padding: 9px 2px 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--r-s);
     background: rgba(255, 255, 255, 0.05);
@@ -584,7 +584,7 @@
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s, transform 0.15s, color 0.2s;
   }
-  .flow span { max-width: 100%; hyphens: auto; overflow-wrap: break-word; }
+  .flow span { max-width: 100%; hyphens: auto; overflow-wrap: break-word; line-height: 1.2; }
   .flow:active { transform: scale(0.94); }
   .flow.on { color: var(--text); border-color: var(--glass-edge); background: var(--glass-fill-strong); }
   .flow .outline { stroke: rgba(255, 255, 255, 0.55); transition: stroke 0.2s; }

@@ -254,6 +254,7 @@
   .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .legend i + i, .legend .band { margin-left: 6px; }
   .band { color: var(--text-3); }
+  .legend .band { flex-basis: 100%; margin-left: 0; }
   .note { margin: 10px 4px 0; font-size: 14px; color: var(--text-2); }
   section :global(.toggle-wrap) { margin-top: 12px; }
   .toggle { display: block; width: 100%; height: 44px; border: 0; background: none; border-radius: var(--r-m); cursor: pointer; font-weight: 600; font-size: 15px; color: var(--text); }

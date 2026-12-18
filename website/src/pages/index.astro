@@ -29,11 +29,57 @@ const features = [
   { t: 'Use it offline', d: 'The app loads once and then works without a connection.' },
 ];
 
+const switchApps = [
+  {
+    name: 'Clue', file: 'ZIP with JSON',
+    steps: [
+      'In Clue, tap More, then Settings, then Download my data, then Request data.',
+      'Copy the password that the app shows. The email does not include it.',
+      'Open the email from Clue and download the file. The link expires after 72 hours.',
+      'Unzip the file with the password and keep measurements.json.',
+    ],
+    note: 'In Ovavis, choose measurements.json.',
+    src: { label: 'Clue help', href: 'https://support.helloclue.com/hc/en-us/articles/17320910724125-How-do-I-get-a-copy-of-my-Clue-data' },
+  },
+  {
+    name: 'Flo', file: 'JSON',
+    steps: [
+      'In Flo, tap your avatar, then Help, then Contact us.',
+      'Send a message that asks for a data export as JSON.',
+      'Flo sends the file by email. It may send a password in a second email.',
+      'Flo does not publish how long this takes.',
+    ],
+    note: 'If you get a ZIP file, unzip it first. Menus can differ between app versions.',
+    src: { label: 'Flo help', href: 'https://help.flo.health/hc/en-us/articles/360054973811-How-do-I-get-a-copy-of-my-data' },
+  },
+  {
+    name: 'drip', file: 'CSV',
+    steps: [
+      'In drip, open Settings and find the Data section.',
+      'Export your data. drip gives you a CSV file.',
+      'Choose Signal as the destination and send the file to your Note to Self chat.',
+      'Open that chat and save the file on your phone.',
+    ],
+    note: 'The export menu name can differ between versions. The drip FAQ describes the Signal route.',
+    src: { label: 'drip FAQ', href: 'https://dripapp.org/faq.html' },
+  },
+  {
+    name: 'Mensinator', file: 'JSON',
+    steps: [
+      'In Mensinator, open Settings and find the export option.',
+      'Export your data. Mensinator gives you a JSON file.',
+      'Save the file where you can find it on your phone.',
+    ],
+    note: 'The exact menu name can differ between versions.',
+    src: { label: 'Mensinator on F-Droid', href: 'https://fdroid.gitlab.io/jekyll-fdroid/en/packages/com.mensinator.app/' },
+  },
+];
+
 const faq = [
   { q: 'Does Ovavis send my data anywhere?', a: 'No. All data stays on your phone. The app has no account and no server. It makes no network requests after it loads.' },
   { q: 'What happens if I lose my phone?', a: 'Your phone holds the only copy. Export a backup in You now and then and store the file somewhere safe. You can import it on a new phone.' },
   { q: 'Can I use Ovavis as birth control?', a: 'No. Predictions are estimates. Ovavis cannot prevent pregnancy.' },
-  { q: 'Can I bring my data from another app?', a: 'Yes. Ovavis imports files from Clue, Flo, drip and Mensinator.' },
+  { q: 'Can I bring my data from another app?', a: 'Yes. Ovavis imports files from Clue, Flo, drip and Mensinator.', href: '#switch', link: 'See how to export from each app.' },
   { q: 'Why is it a web app?', a: 'It installs from the browser, so it needs no app store account. It runs on iPhone and Android.' },
   { q: 'Why do I need to use the Home Screen app?', a: 'Data in the browser tab and in the Home Screen app are separate. Add Ovavis to the Home Screen first and use only that copy.' },
 ];
@@ -61,6 +107,7 @@ const faq = [
         <nav class="nav" aria-label="Main">
           <a href="#privacy">Privacy</a>
           <a href="#features">Features</a>
+          <a href="#switch">Import</a>
           <a href="#install">Install</a>
           <a href="#open-source">Open source</a>
           <a href="#faq">FAQ</a>
@@ -72,6 +119,7 @@ const faq = [
       <div class="menu-panel" id="menu">
         <a href="#privacy">Privacy</a>
         <a href="#features">Features</a>
+        <a href="#switch">Import</a>
         <a href="#install">Install</a>
         <a href="#open-source">Open source</a>
         <a href="#faq">FAQ</a>
@@ -137,6 +185,30 @@ const faq = [
         </div>
       </section>
 
+      <section id="switch">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>Bring your <span class="grad">history</span></h2>
+            <p>Switching from another app does not mean starting over. Export your data there and import the file in Ovavis. The file is read on your phone and goes nowhere else.</p>
+          </div>
+          <div class="grid two switch-grid">
+            {switchApps.map((a) => (
+              <details class="switch-app glass-card" data-reveal>
+                <summary><span class="switch-name">{a.name}</span><span class="switch-file">{a.file}</span></summary>
+                <div class="switch-body">
+                  <ol class="steps">
+                    {a.steps.map((s) => <li>{s}</li>)}
+                  </ol>
+                  <p class="switch-note">{a.note}</p>
+                  <p class="switch-note"><a href={a.src.href} rel="noopener">{a.src.label}</a></p>
+                </div>
+              </details>
+            ))}
+          </div>
+          <p class="install-note" data-reveal>Then open Ovavis and tap Import from another app on the first screen. If you already use Ovavis, go to You and open Restore or import. Ovavis also reads a CSV from any other app when it has a date column and a flow or period column.</p>
+        </div>
+      </section>
+
       <section id="install">
         <div class="wrap">
           <div class="section-head" data-reveal>
@@ -192,7 +264,7 @@ const faq = [
             {faq.map((f) => (
               <details class="glass-card" data-reveal>
                 <summary>{f.q}</summary>
-                <p>{f.a}</p>
+                <p>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</p>
               </details>
             ))}
           </div>
