@@ -26,7 +26,7 @@ const date = new Date(updated).toLocaleDateString(de ? 'de-DE' : 'en-GB', { year
 </head>
 <body>
   <header class="legal-top wrap">
-    <a class="brand" href="/"><img src="/app-icon.png" alt="" width="28" height="28" />Ovavis</a>
+    <a class="brand" href={de ? '/de/' : '/'}><img src="/app-icon.png" alt="" width="28" height="28" />Ovavis</a>
     <a href={other} hreflang={de ? 'en' : 'de'}>{de ? 'English' : 'Deutsch'}</a>
   </header>
   <main class="legal wrap">
@@ -38,7 +38,7 @@ const date = new Date(updated).toLocaleDateString(de ? 'de-DE' : 'en-GB', { year
     <slot />
   </main>
   <footer class="legal-foot wrap">
-    <a href="/">Ovavis</a>
+    <a href={de ? '/de/' : '/'}>Ovavis</a>
     <a href={de ? '/impressum' : '/imprint'}>{de ? 'Impressum' : 'Imprint'}</a>
     <a href={de ? '/datenschutz' : '/privacy'}>{de ? 'Datenschutz' : 'Privacy'}</a>
   </footer>

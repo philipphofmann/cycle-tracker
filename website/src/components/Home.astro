@@ -1,0 +1,238 @@
+---
+import '../styles/global.css';
+import ScrollMotion from './ScrollMotion.astro';
+import { APP, GH, SITE, dicts, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dicts[lang];
+const other = d.switchTo;
+const shots = lang === 'de' ? '/shots/de/' : '/shots/';
+const url = (p: string) => SITE + p;
+const navItems = [
+  ['#privacy', d.nav.privacy],
+  ['#features', d.nav.features],
+  ['#switch', d.nav.switch],
+  ['#install', d.nav.install],
+  ['#open-source', d.nav.openSource],
+  ['#faq', d.nav.faq],
+];
+---
+
+<!doctype html>
+<html lang={d.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <title>{d.title}</title>
+    <meta name="description" content={d.description} />
+    <link rel="canonical" href={url(d.path)} />
+    <link rel="alternate" hreflang="en" href={url('/')} />
+    <link rel="alternate" hreflang="de" href={url('/de/')} />
+    <link rel="alternate" hreflang="x-default" href={url('/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={d.title} />
+    <meta property="og:description" content={d.description} />
+    <meta property="og:url" content={url(d.path)} />
+    <meta property="og:locale" content={d.ogLocale} />
+    <meta property="og:image" content={url('/app-icon.png')} />
+    <meta name="theme-color" content="#fbfaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#170d22" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">{d.skip}</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="#top"><img src="/app-icon.png" width="32" height="32" alt="" />Ovavis</a>
+        <nav class="nav" aria-label={d.mainNav}>
+          {navItems.map(([h, l]) => <a href={h}>{l}</a>)}
+        </nav>
+        <div class="header-tools">
+          <a class="lang-link" href={other.path} hreflang={other.hreflang} lang={other.hreflang}>{other.label}</a>
+          <button type="button" class="glass-pill menu-btn" aria-expanded="false" aria-controls="menu" data-open={d.menu} data-close={d.close}>{d.menu}</button>
+        </div>
+      </div>
+      <div class="menu-panel" id="menu">
+        {navItems.map(([h, l]) => <a href={h}>{l}</a>)}
+        <a href={APP}>{d.openApp}</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero-band" id="top">
+        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="wrap hero">
+          <img class="hero-icon" src="/app-icon.png" width="120" height="120" alt={d.hero.icon} />
+          <h1>{d.hero.pre}<span class="grad">{d.hero.grad}</span></h1>
+          <p class="lede">{d.hero.lede}</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href={APP}>{d.openApp}</a>
+            <a class="btn-ghost" href="#install">{d.hero.install}</a>
+          </div>
+          <p class="hero-note">{d.hero.note}</p>
+        </div>
+      </div>
+
+      <section id="privacy">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>{d.privacy.pre}<span class="grad">{d.privacy.grad}</span></h2>
+            <p>{d.privacy.lede}</p>
+          </div>
+          <div class="grid four">
+            {d.privacy.items.map((p) => (
+              <div class="card glass-card" data-reveal>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>{d.features.h}</h2>
+            <p>{d.features.lede}</p>
+          </div>
+          <div class="phones">
+            {d.features.phones.map((p) => (
+              <figure class="phone" data-reveal>
+                <img src={shots + p.file} width="720" height="1561" alt={p.alt} />
+                <figcaption><strong>{p.t}</strong>{p.d}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="grid four features">
+            {d.features.items.map((f) => (
+              <div class="card glass-card" data-reveal>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+              </div>
+            ))}
+          </div>
+          <p class="notice glass-card" data-reveal><strong>{d.features.noticeStrong}</strong> {d.features.notice}</p>
+        </div>
+      </section>
+
+      <section id="switch">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>{d.switchSec.pre}<span class="grad">{d.switchSec.grad}</span></h2>
+            <p>{d.switchSec.lede}</p>
+          </div>
+          <div class="grid two switch-grid">
+            {d.switchSec.apps.map((a) => (
+              <details class="switch-app glass-card" data-reveal>
+                <summary><span class="switch-name">{a.name}</span><span class="switch-file">{a.file}</span></summary>
+                <div class="switch-body">
+                  <ol class="steps">
+                    {a.steps.map((s) => <li>{s}</li>)}
+                  </ol>
+                  <p class="switch-note">{a.note}</p>
+                  <p class="switch-note"><a href={a.src.href} rel="noopener">{a.src.label}</a></p>
+                </div>
+              </details>
+            ))}
+          </div>
+          <p class="install-note" data-reveal>{d.switchSec.note}</p>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>{d.install.h}</h2>
+            <p>{d.install.lede}</p>
+          </div>
+          <div class="install-cta" data-reveal>
+            <a class="btn-primary" href={APP}>{d.openApp}</a>
+          </div>
+          <div class="grid two">
+            {[d.install.ios, d.install.android].map((o) => (
+              <div class="card glass-card" data-reveal>
+                <h3>{o.h}</h3>
+                <ol class="steps">
+                  {o.steps.map((s) => <li>{s}</li>)}
+                </ol>
+              </div>
+            ))}
+          </div>
+          <p class="install-note" data-reveal>{d.install.note}</p>
+        </div>
+      </section>
+
+      <section id="open-source">
+        <div class="wrap">
+          <div class="card glass-card" style="padding: clamp(28px, 5vw, 56px)" data-reveal>
+            <h2>{d.openSource.h}</h2>
+            <p class="lede">{d.openSource.lede}</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href={GH}>{d.openSource.view}</a>
+              <a class="btn-ghost" href={GH + '/issues'}>{d.openSource.issue}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <h2>{d.faq.h}</h2>
+          </div>
+          <div class="faq">
+            {d.faq.items.map((f) => (
+              <details class="glass-card" data-reveal>
+                <summary>{f.q}</summary>
+                <p>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <a class="brand" href="#top"><img src="/app-icon.png" width="32" height="32" alt="" />Ovavis</a>
+          <p>{d.footer.tagline}</p>
+        </div>
+        <nav class="foot-links" aria-label={d.footerNav}>
+          <a href={APP}>{d.openApp}</a>
+          <a href="#install">{d.nav.install}</a>
+          <a href={GH}>{d.footer.github}</a>
+          <a href="#faq">{d.nav.faq}</a>
+          <a href={d.footer.imprint.href}>{d.footer.imprint.label}</a>
+          <a href={d.footer.privacy.href}>{d.footer.privacy.label}</a>
+          <a href={other.path} hreflang={other.hreflang} lang={other.hreflang}>{other.label}</a>
+        </nav>
+      </div>
+    </footer>
+
+    <ScrollMotion />
+    <script is:inline>
+      (() => {
+        const btn = document.querySelector('.menu-btn');
+        const panel = document.getElementById('menu');
+        const set = (open) => { panel.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? btn.dataset.close : btn.dataset.open; };
+        btn.addEventListener('click', () => set(!panel.classList.contains('is-open')));
+        panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+        addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+      })();
+    </script>
+    <style is:global>
+      .lang-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ink-soft); font-size: 15px; font-weight: 500; text-decoration: none; border-radius: 999px; }
+      .lang-link:hover { color: var(--ink); }
+      @media (min-width: 960px) {
+        .phones { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+        .phone:nth-child(4) { margin-top: 48px; }
+      }
+    </style>
+  </body>
+</html>
