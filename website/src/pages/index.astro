@@ -16,6 +16,7 @@ const phones = [
   { src: '/shots/today.png', t: 'Today', d: 'Drag along the cycle ring to see any day of your cycle, past or ahead. Tap the phase to learn what happens in your body.', alt: 'The Today screen with the cycle ring on day 12 in the fertile window and a day card below' },
   { src: '/shots/calendar.png', t: 'Calendar', d: 'Look 12 months ahead. Swipe between months, hold a day for a preview and drag across days to mark a period.', alt: 'The Calendar screen with colored days for period, fertile window and ovulation' },
   { src: '/shots/insights.png', t: 'Insights', d: 'See cycle history, flow and pain by day, symptom patterns and everything you track by phase.', alt: 'The Insights screen with average cycle length and a cycle history chart' },
+  { src: '/shots/today-light.png', t: 'Light and dark', d: 'Follow your phone setting or choose a mode. Pick one of six backgrounds, from Aurora to Night.', alt: 'The Today screen in light mode on the pink Rosé background' },
 ];
 
 const features = [
@@ -304,5 +305,11 @@ const faq = [
         addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
       })();
     </script>
+    <style>
+      @media (min-width: 960px) {
+        .phones { grid-template-columns: repeat(4, 1fr); gap: 28px; }
+        .phone:nth-child(4) { margin-top: 48px; }
+      }
+    </style>
   </body>
 </html>
